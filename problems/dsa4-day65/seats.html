@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Seats — DSA 4 Day 65</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q3. Seats</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 65</span>
+          <span class="tag">Heap sort &amp; greedy</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(n)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(k)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            Collect all indices of <span class="rev-hl">'x'</span> — <code>k</code> people must end in
+            <code>k</code> adjacent seats (no gap).
+          </li>
+          <li>
+            Minimum total movement = cluster targets centered at the
+            <span class="rev-hl">median</span> occupant’s position (minimizes sum of distances).
+          </li>
+          <li>
+            For sorted positions <code>p[0..k−1]</code>, with <code>mid = k/2</code>,
+            <code>center = p[mid]</code>, target for person <code>i</code> is
+            <code>center − mid + i</code>. Answer <strong>mod</strong>
+            <code>10<sup>7</sup> + 3</code>.
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem</h2>
+        <div class="prose">
+          <p>
+            A row of <code>N</code> seats is given as string <code>A</code>: <code>'x'</code> =
+            occupied, <code>'.'</code> = empty. In one jump, a person moves to an
+            <strong>adjacent</strong> seat (must be free when they move there in the model; the
+            minimum total hops to make all <code>'x'</code> sit in one contiguous block with no empty
+            seat between them is what we count).
+          </p>
+          <p>
+            Return the <strong>minimum total jumps</strong> modulo <code>(10<sup>7</sup> + 3)</code>.
+          </p>
+          <p>
+            <strong>Constraints:</strong> <code>1 ≤ N ≤ 10<sup>6</sup></code>, each character is
+            <code>'x'</code> or <code>'.'</code>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input &amp; output)</h2>
+        <p class="examples-lead">
+          <strong>Input:</strong> string <code>A</code> of length <code>N</code> (<code>x</code> =
+          person, <code>.</code> = empty). <strong>Output:</strong> minimum total jumps (integer),
+          modulo your problem’s mod.
+        </p>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = "....xxx"</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>0</code></pre>
+          </div>
+          <p class="io-hint">People already occupy three consecutive seats — no moves needed.</p>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = "....x..xx...x.."</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>5</code></pre>
+          </div>
+          <p class="io-hint">Same numeric case as the dry-run section below (before modulo).</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p>
+            List the current indices of all <code>'x'</code> in order:
+            <code>p<sub>0</sub> &lt; p<sub>1</sub> &lt; … &lt; p<sub>k−1</sub></code>. In the final
+            arrangement they occupy some <code>k</code> consecutive integers
+            <code>t, t+1, …, t+k−1</code>. The cost is
+            <code>Σ |p<sub>i</sub> − (t + i)|</code> — the same as assigning the
+            <code>i</code>-th leftmost person to the <code>i</code>-th leftmost seat in the block.
+          </p>
+          <p>
+            For fixed offset, the sum <code>Σ |p<sub>i</sub> − (t + i)|</code> is minimized when the
+            “center” of the block aligns with the <span class="rev-hl">median</span> of the
+            <code>p<sub>i</sub></code> (standard 1D facility location). Taking
+            <code>mid = ⌊k/2⌋</code> and <code>center = p<sub>mid</sub></code>, the optimal block is
+            <code>[center − mid, …, center − mid + k − 1]</code>, i.e. target for person
+            <code>i</code> is <code>center − mid + i</code>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Try every window of length k</h3>
+              <span class="badge badge--tc">TC O(n·k) · SC O(k)</span>
+            </div>
+            <p class="detail">Too slow when <code>n</code> and <code>k</code> are large.</p>
+          </article>
+
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Median target block</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(n) · SC O(k)</span>
+            </div>
+            <p class="detail">
+              One scan to collect positions, one pass to sum distances to median-centered targets.
+              Modulo after each addition to avoid overflow.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>import java.util.ArrayList;
+
+public class Solution {
+    public int seats(String A) {
+        ArrayList&lt;Integer&gt; positions = new ArrayList&lt;&gt;();
+        int n = A.length();
+
+        <span class="cmt">// Indices of occupied seats, in increasing order</span>
+        for (int i = 0; i &lt; n; i++) {
+            if (A.charAt(i) == 'x') {
+                positions.add(i);
+            }
+        }
+
+        int k = positions.size();
+        if (k &lt;= 1) {
+            return 0;
+        }
+
+        <span class="cmt">// Median index → optimal center for contiguous block</span>
+        int mid = k / 2;
+        int medianPos = positions.get(mid);
+
+        long totalJumps = 0;
+        int MOD = 10000003; <span class="cmt">// 10^7 + 3</span>
+
+        for (int i = 0; i &lt; k; i++) {
+            <span class="cmt">// i-th person should sit at medianPos - mid + i (consecutive block)</span>
+            long targetPos = (long) medianPos - mid + i;
+            long hops = Math.abs((long) positions.get(i) - targetPos);
+            totalJumps = (totalJumps + hops) % MOD;
+        }
+
+        return (int) totalJumps;
+    }
+}</code></pre>
+        <p class="prose" style="margin-top: 1rem">
+          Use <code>long</code> for hops and differences so intermediate values stay safe before mod.
+        </p>
+      </section>
+
+      <section class="section">
+        <h2>Dry run — Example 1</h2>
+        <p class="prose" style="margin-bottom: 1rem">
+          <code>A = "....x..xx...x.."</code> → positions <code>[4, 7, 8, 12]</code>,
+          <code>k = 4</code>, <code>mid = 2</code>, <code>medianPos = 8</code>.
+        </p>
+        <div class="prose">
+          <p>
+            Targets: <code>8−2+i</code> for <code>i = 0..3</code> → <code>6, 7, 8, 9</code>. Hops:
+            <code>|4−6| + |7−7| + |8−8| + |12−9| = 2 + 0 + 0 + 3 = 5</code>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Dry run — Example 2</h2>
+        <p class="prose">
+          <code>A = "....xxx"</code> → positions <code>[4, 5, 6]</code>, already consecutive →
+          <strong>0</strong> jumps.
+        </p>
+      </section>
+
+      <section class="section">
+        <h2>Edge cases</h2>
+        <div class="prose">
+          <ul>
+            <li><code>k = 0</code> or <code>k = 1</code>: return <code>0</code>.</li>
+            <li>Always reduce with <code>MOD</code> when adding (statement requirement).</li>
+          </ul>
+        </div>
+      </section>
+
+      <p class="footer-note">
+        Same “median minimizes L1 distance” idea as
+        <a href="running-median.html">Q1. Running median</a> — here on a fixed multiset of positions.
+      </p>
+    </div>
+  </body>
+</html>

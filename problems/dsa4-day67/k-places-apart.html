@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>K places apart — DSA 4 Day 67</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q2. K places apart (sort within <code>B</code>)</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 67</span>
+          <span class="tag">Interview problems</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(N log B)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(B)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            After sorting by priority, each person moves at most <span class="rev-hl"><code>B</code>
+            positions</span> from their original index (all priorities distinct).
+          </li>
+          <li>
+            The next smallest value in the final order always lies among the next candidates in a
+            sliding window — maintain a <strong>min-heap</strong> of size at most <code>B + 1</code>.
+          </li>
+          <li>
+            For <code>i = 0 … N−1</code>: <code>offer(A[i])</code>; if <code>i ≥ B</code>,
+            <code>poll()</code> to output. Then drain the heap.
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem</h2>
+        <div class="prose">
+          <p>
+            <code>N</code> people stand in a queue with distinct priorities (given in initial order
+            as array <code>A</code>). In the <strong>sorted</strong> queue (increasing priority), each
+            person’s index differs from their original index by at most <code>B</code>.
+          </p>
+          <p>
+            Return the priorities in sorted order (the sorted queue).
+          </p>
+          <p>
+            <strong>Constraints:</strong> <code>1 ≤ N ≤ 10<sup>5</sup></code>,
+            <code>0 ≤ B ≤ N</code>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input &amp; output)</h2>
+        <p class="examples-lead">
+          <strong>Input:</strong> array <code>A</code> (initial order), integer <code>B</code>.
+          <strong>Output:</strong> sorted array (increasing priorities).
+        </p>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [1, 40, 2, 3]
+B = 2</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>[1, 2, 3, 40]</code></pre>
+          </div>
+          <p class="io-hint">Each element moves at most 2 places from its old index in the sorted order.</p>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [2, 1, 17, 10, 21, 95]
+B = 1</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>[1, 2, 10, 17, 21, 95]</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p>
+            The smallest priority overall must appear among the first <code>B + 1</code> positions in
+            the original line; otherwise it would have to move left more than <code>B</code> slots. After
+            fixing who is first, the same logic applies to the remainder: a min-heap of the next
+            <code>B + 1</code> “available” people always contains the next person to output.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Sort the whole array</h3>
+              <span class="badge badge--tc">TC O(N log N)</span>
+            </div>
+            <p class="detail">Correct result but ignores the stated <code>O(N log B)</code> requirement.</p>
+          </article>
+
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Min-heap sliding window</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(N log B) · SC O(B)</span>
+            </div>
+            <p class="detail">Heap holds at most <code>B + 1</code> elements at any time.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>import java.util.ArrayList;
+import java.util.List;
+import java.util.PriorityQueue;
+
+public class Solution {
+    public int[] solve(int[] A, int B) {
+        int n = A.length;
+        PriorityQueue&lt;Integer&gt; pq = new PriorityQueue&lt;&gt;();
+        List&lt;Integer&gt; out = new ArrayList&lt;&gt;();
+
+        for (int i = 0; i &lt; n; i++) {
+            pq.offer(A[i]);
+            if (i &gt;= B) {
+                out.add(pq.poll());
+            }
+        }
+        while (!pq.isEmpty()) {
+            out.add(pq.poll());
+        }
+
+        int[] ans = new int[n];
+        for (int i = 0; i &lt; n; i++) {
+            ans[i] = out.get(i);
+        }
+        return ans;
+    }
+}</code></pre>
+        <p class="prose" style="margin-top: 1rem">
+          <span class="cmt">Heap size</span> never exceeds <code>B + 1</code> during the first loop, so each
+          heap op costs <code>O(log B)</code>. When <code>B ≥ N</code>, no element is emitted until the
+          end; draining sorts the whole array.
+        </p>
+      </section>
+    </div>
+  </body>
+</html>

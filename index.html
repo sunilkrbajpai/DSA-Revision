@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DSA Revision — Index</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body class="index-page">
+    <div class="shell shell--wide">
+      <header class="site-header site-header--compact">
+        <h1>DSA revision</h1>
+        <p>
+          By <strong>module</strong> → <strong>day</strong> → links. Filters / search. Add entries in
+          <code>js/problems-data.js</code>.
+        </p>
+      </header>
+
+      <div class="filters filters--compact">
+        <div class="filter-group">
+          <label for="filter-module">Module</label>
+          <select id="filter-module" aria-label="Filter by module">
+            <option value="">All modules</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filter-day">Day</label>
+          <select id="filter-day" aria-label="Filter by day">
+            <option value="">All days</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filter-search">Search</label>
+          <input
+            type="search"
+            id="filter-search"
+            placeholder="Problem name…"
+            autocomplete="off"
+          />
+        </div>
+        <span class="problem-count" id="problem-count"></span>
+      </div>
+
+      <p class="index-legend" aria-label="Tile legend">
+        <span class="index-legend__swatch" aria-hidden="true"></span>
+        <span><strong>Must-know</strong> — very common interview problems; prioritize practice.</span>
+      </p>
+      <p class="index-legend index-legend--red" aria-label="Red tile legend">
+        <span class="index-legend__swatch index-legend__swatch--red" aria-hidden="true"></span>
+        <span><strong>Red</strong> — recently added problems (same module/day; easy to spot).</span>
+      </p>
+
+      <p class="index-legend index-legend--notes" aria-label="Notes link legend">
+        <span>
+          Each <strong>Day</strong> row has a <strong>Notes</strong> link — revision bullets, patterns,
+          and the problem list for that day.
+        </span>
+      </p>
+
+      <div class="problem-grid" id="problem-grid"></div>
+      <div class="empty-state" id="empty-state" hidden>
+        <p><strong>No problems match.</strong> Clear filters or add entries in <code>js/problems-data.js</code>.</p>
+      </div>
+    </div>
+
+    <script src="js/problems-data.js"></script>
+    <script src="js/index.js"></script>
+  </body>
+</html>

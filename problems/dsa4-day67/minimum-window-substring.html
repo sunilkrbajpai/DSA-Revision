@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Minimum window substring — DSA 4 Day 67</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q3. Minimum window substring</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 67</span>
+          <span class="tag">Interview problems</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(|A| + |B|)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(1)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            Count how many of each character <code>B</code> needs (including duplicates). Find the
+            <span class="rev-hl">shortest</span> substring of <code>A</code> that covers those counts.
+          </li>
+          <li>
+            <strong>Sliding window:</strong> expand <code>right</code>, shrink <code>left</code> while
+            the window still contains all required letters with enough multiplicity.
+          </li>
+          <li>
+            If several windows have the same minimum length, pick the one that
+            <span class="rev-hl">starts earlier</span> in <code>A</code>. No valid window →
+            <code>"-1"</code>.
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem</h2>
+        <div class="prose">
+          <p>
+            Given strings <code>A</code> (length <code>m</code>) and <code>B</code> (length
+            <code>n</code>), find the <strong>shortest</strong> substring of <code>A</code> such that
+            every character of <code>B</code> appears in that substring with at least the same
+            multiplicity as in <code>B</code> (duplicates matter).
+          </p>
+          <p>
+            If multiple substrings have the same minimum length, return the one that
+            <strong>appears first</strong> in <code>A</code> (smaller starting index). If no such
+            substring exists, return <code>"-1"</code>.
+          </p>
+          <p>
+            <strong>Constraints:</strong> <code>1 ≤ m, n ≤ 10<sup>5</sup></code>; letters are English
+            upper / lower case.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input &amp; output)</h2>
+        <p class="examples-lead">
+          <strong>Input:</strong> strings <code>A</code>, <code>B</code>. <strong>Output:</strong> one
+          string (the window or <code>-1</code>).
+        </p>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = "ADOBECODEBANC"
+B = "ABC"</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>"BANC"</code></pre>
+          </div>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = "abaca"
+B = "aa"</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>"aba"</code></pre>
+          </div>
+          <p class="io-hint">
+            <code>"aba"</code> and <code>"aca"</code> both have length 3; <code>"aba"</code> starts
+            first in <code>A</code>.
+          </p>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 3</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = "a"
+B = "aa"</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>"-1"</code></pre>
+          </div>
+          <p class="io-hint"><code>A</code> cannot supply two <code>a</code>s.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p>
+            Fix a left edge <code>L</code> and grow <code>R</code> until the window
+            <code>A[L..R]</code> covers <code>B</code>’s multiset. Then move <code>L</code> right to
+            shorten the window while coverage still holds. Track the best length; on equal length,
+            keep the smaller <code>L</code>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Try every substring</h3>
+              <span class="badge badge--tc">TC O(m³) or worse</span>
+            </div>
+            <p class="detail">Too slow for <code>m = 10<sup>5</sup></code>.</p>
+          </article>
+
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Sliding window + frequency</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(m + n) · SC O(1)</span>
+            </div>
+            <p class="detail">Constant alphabet size (ASCII); two pointers move only forward.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>public class Solution {
+    public String solve(String A, String B) {
+        if (B.length() &gt; A.length()) {
+            return "-1";
+        }
+
+        int[] need = new int[128];
+        for (char c : B.toCharArray()) {
+            need[c]++;
+        }
+
+        int[] have = new int[128];
+        int required = 0;
+        for (int i = 0; i &lt; 128; i++) {
+            if (need[i] &gt; 0) {
+                required++;
+            }
+        }
+
+        int formed = 0;
+        int left = 0;
+        int bestLen = Integer.MAX_VALUE;
+        int bestLeft = -1;
+
+        for (int right = 0; right &lt; A.length(); right++) {
+            char c = A.charAt(right);
+            have[c]++;
+            if (need[c] &gt; 0 &amp;&amp; have[c] == need[c]) {
+                formed++;
+            }
+
+            while (left &lt;= right &amp;&amp; formed == required) {
+                int len = right - left + 1;
+                if (len &lt; bestLen || (len == bestLen &amp;&amp; left &lt; bestLeft)) {
+                    bestLen = len;
+                    bestLeft = left;
+                }
+                char lc = A.charAt(left);
+                if (need[lc] &gt; 0 &amp;&amp; have[lc] == need[lc]) {
+                    formed--;
+                }
+                have[lc]--;
+                left++;
+            }
+        }
+
+        if (bestLeft == -1) {
+            return "-1";
+        }
+        return A.substring(bestLeft, bestLeft + bestLen);
+    }
+}</code></pre>
+        <p class="prose" style="margin-top: 1rem">
+          <span class="cmt">formed</span> counts how many distinct characters <code>c</code> have
+          <code>have[c] == need[c]</code> (exactly met). When shrinking, if removing breaks equality,
+          decrement <code>formed</code>. Tie on length → smaller <code>left</code> wins.
+        </p>
+      </section>
+    </div>
+  </body>
+</html>

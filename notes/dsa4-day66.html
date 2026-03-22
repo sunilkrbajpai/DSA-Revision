@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Day 66 Notes — Additional heaps &amp; greedy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>DSA 4 — Day 66 revision notes</h1>
+        <div class="hero-meta">
+          <span class="tag">Topic</span>
+          <span class="tag">Additional on heaps &amp; greedy</span>
+        </div>
+      </header>
+
+      <p class="prose" style="margin-bottom: 1.5rem">
+        <a href="java-priority-queue-reference.html">Java PriorityQueue reference (offer, poll, peek, …)</a>
+      </p>
+
+      <section class="section" id="patterns-beginner">
+        <h2>Big ideas on this day (explained simply)</h2>
+
+        <div class="rev-note" style="margin-bottom: 1.25rem">
+          <p style="margin: 0">
+            Day 66 reuses the <strong>min-heap</strong> tricks from Day 64, but adds
+            <strong>streams</strong> (prefix / sliding), <strong>deadlines</strong>, and sometimes
+            <strong>binary search on an answer</strong>. See also
+            <a href="dsa4-day64.html#patterns-beginner">Day 64 — patterns</a> and
+            <a href="java-priority-queue-reference.html">Java PriorityQueue reference</a>.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">1) “A-th largest” / “product of three largest” as the stream grows</h3>
+        <div class="prose">
+          <p><strong>Story:</strong> You read the array left to right. After each new number, you care only about the <strong>few largest</strong> values seen so far (not the whole sorted list).</p>
+          <p><strong>Trick:</strong> Keep a min-heap with <strong>at most</strong> <code>A</code> numbers (for “A-th largest”) or <strong>3</strong> numbers (for product of three largest). Always store the current top values; if the heap grows too big, remove the <strong>smallest</strong> in the heap — it’s not in the top group anymore.</p>
+          <p><strong>Memory picture:</strong> The smallest number <em>inside</em> that heap is exactly the A-th largest in the prefix (when the prefix has at least <code>A</code> elements).</p>
+        </div>
+
+        <h3 class="notes-subh">2) Merge K sorted lists (or arrays)</h3>
+        <div class="prose">
+          <p><strong>Story:</strong> You have <code>K</code> sorted lists. You want one sorted list of all elements.</p>
+          <p><strong>Trick:</strong> Only the <strong>front</strong> element of each list can be the next smallest overall. Put those <code>K</code> “heads” in a <strong>min-heap</strong> (by value). Take the smallest, append it to the answer, then insert the <strong>next</strong> node from the same list. Repeat until all lists are empty.</p>
+          <p><strong>Why not merge two at a time forever?</strong> That works but can be slower; the heap method is the standard interview pattern.</p>
+        </div>
+
+        <h3 class="notes-subh">3) Jobs with deadlines and profit (inventory / scheduling)</h3>
+        <div class="prose">
+          <p><strong>Story:</strong> Each item has a <strong>deadline</strong> (last time slot you can use it) and a <strong>profit</strong>. You pick items to maximize total profit; time moves forward, one item per slot.</p>
+          <p><strong>Trick:</strong> Sort items by <strong>deadline</strong>. Walk in that order. Keep a min-heap of the <strong>profits</strong> you’ve decided to take. If you’ve picked “too many” items for the deadlines seen so far, drop the <strong>least profitable</strong> one (smallest profit in the heap). That’s never worse than dropping a bigger profit.</p>
+        </div>
+
+        <h3 class="notes-subh">4) K-th smallest in a row–column sorted matrix</h3>
+        <div class="prose">
+          <p><strong>Story:</strong> Every row and column is sorted. You want the <code>K</code>-th smallest in the whole matrix if you listed all numbers in order (duplicates count).</p>
+          <p><strong>Trick A — binary search on a number <code>X</code>:</strong> Ask: “How many matrix values are ≤ <code>X</code>?” That count grows when <code>X</code> grows. Binary-search the <strong>smallest</strong> <code>X</code> such that “count ≥ <code>K</code>.” Each row is sorted, so you can count ≤ <code>X</code> in one row with binary search.</p>
+          <p><strong>Trick B — heap:</strong> Similar to merge K sorted lists; pop <code>K</code> times. Both are valid; constraints decide which is nicer.</p>
+        </div>
+
+        <h3 class="notes-subh">5) Top K frequent elements (map + heap)</h3>
+        <div class="prose">
+          <p><strong>Story:</strong> Count how often each number appears. You want the <code>K</code> numbers with the <strong>highest</strong> counts.</p>
+          <p><strong>Trick:</strong> First pass: <code>HashMap</code> value → frequency. Second pass: min-heap of size <code>K</code> on <strong>frequency</strong> (same “keep K best” idea as §1, but “best” means highest count).</p>
+        </div>
+
+        <h3 class="notes-subh">6) Quick map — which pattern fits which problem?</h3>
+        <div class="prose">
+          <ul>
+            <li><strong>Fixed-size min-heap on values</strong> → Ath largest, product of 3.</li>
+            <li><strong>Min-heap on profits + deadlines sorted</strong> → Flipkart-style inventory.</li>
+            <li><strong>Binary search + “how many ≤ mid”</strong> → K-th smallest in sorted matrix.</li>
+            <li><strong>HashMap + heap</strong> → top-K frequent.</li>
+            <li><strong>Greedy + formula or heap</strong> → task scheduler; <strong>heap of end times</strong> → meeting rooms II; <strong>two pointers / binary search on sorted array</strong> → K closest elements.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Problems (this day)</h2>
+        <ul class="prose" style="list-style: none; padding: 0; margin: 0">
+          <li style="margin-bottom: 0.35rem"><a href="../problems/dsa4-day66/distribute-candy.html">Q1. Distribute candy</a></li>
+          <li style="margin-bottom: 0.35rem"><a href="../problems/dsa4-day66/merge-k-sorted-lists.html">Q2. Merge K sorted lists</a></li>
+          <li style="margin-bottom: 0.35rem"><a href="../problems/dsa4-day66/ath-largest-element.html">Q3. Ath largest element</a></li>
+          <li style="margin-bottom: 0.35rem"><a href="../problems/dsa4-day66/flipkart-effective-inventory.html">Q4. Flipkart inventory</a></li>
+          <li style="margin-bottom: 0.35rem"><a href="../problems/dsa4-day66/product-of-three.html">Q5. Product of 3</a></li>
+          <li style="margin-bottom: 0.35rem"><a href="../problems/dsa4-day66/kth-smallest-sorted-matrix.html">Q6. Kth smallest in sorted matrix</a></li>
+          <li style="margin-bottom: 0.35rem"><a href="../problems/dsa4-day66/top-k-frequent-elements.html">Q7. Top K frequent elements</a></li>
+          <li style="margin-bottom: 0.35rem"><a href="../problems/dsa4-day66/task-scheduler.html">Q8. Task scheduler</a></li>
+          <li style="margin-bottom: 0.35rem"><a href="../problems/dsa4-day66/meeting-rooms-ii.html">Q9. Meeting rooms II</a></li>
+          <li style="margin-bottom: 0.35rem"><a href="../problems/dsa4-day66/k-closest-elements.html">Q10. K closest elements</a></li>
+          <li style="margin-bottom: 0.35rem"><a href="../problems/dsa4-day66/reorganize-string.html">Q11. Reorganize string</a></li>
+        </ul>
+      </section>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Task scheduler — DSA 4 Day 66</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q8. Task scheduler (least intervals)</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 66</span>
+          <span class="tag">Additional on heaps &amp; greedy</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(N)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(1)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            <code>n</code> identical time slots between two runs of the <strong>same</strong> task
+            (cooldown). Greedy: schedule the most frequent task first in blocks.
+          </li>
+          <li>
+            Let <code>max</code> = highest frequency, <code>maxCount</code> = how many task types
+            tie for <code>max</code>. Minimum length is
+            <span class="rev-hl">max(tasks.length, (max − 1) · (n + 1) + maxCount)</span>.
+          </li>
+          <li>
+            <strong>Simulation</strong> with max-heap + queue (cooldown) is also common in
+            interviews; same answer, often <code>O(N · alphabet)</code> time.
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem</h2>
+        <div class="prose">
+          <p>
+            Each task is one unit time. Same task must be separated by at least <code>n</code> idle
+            slots (cooldown). Return the minimum total time (including idle) to finish all tasks.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input &amp; output)</h2>
+        <p class="examples-lead">
+          <strong>Input:</strong> char array <code>tasks</code> (each task is one letter) and integer
+          <code>n</code> (minimum idle slots between two identical tasks).
+          <strong>Output:</strong> minimum number of time slots to finish all tasks (each task = 1
+          unit; idle counts as a slot).
+        </p>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>tasks = ["A","A","A","B","B","B"]
+n = 2</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>8</code></pre>
+          </div>
+          <p class="io-hint">One valid schedule length is 8 (e.g. A→B→idle→A→B→idle→A→B).</p>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>tasks = ["A","A","A","B","B","B"]
+n = 0</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>6</code></pre>
+          </div>
+          <p class="io-hint">No cooldown — run all 6 tasks back-to-back.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p>
+            The bottleneck is the task with maximum count: you lay out <code>max − 1</code> full
+            blocks of length <code>n + 1</code> (task + <code>n</code> idles), then append the
+            trailing tasks that share frequency <code>max</code>. If there are enough “fillers,”
+            idle time can disappear—hence the <code>max</code> with <code>tasks.length</code>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Count + formula</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(N) · SC O(1)</span>
+            </div>
+            <p class="detail">26 letters or small alphabet — count frequencies in an array.</p>
+          </article>
+
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Max-heap + cooldown queue</h3>
+              <span class="badge badge--tc">TC O(N log σ)</span>
+            </div>
+            <p class="detail">Simulate time steps; good when you must output a schedule, not just length.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java) — formula</h2>
+        <pre class="code-tight"><code>public class Solution {
+    public int leastInterval(char[] tasks, int n) {
+        int[] cnt = new int[26];
+        for (char c : tasks) {
+            cnt[c - 'A']++;
+        }
+        int max = 0;
+        int maxCount = 0;
+        for (int x : cnt) {
+            if (x &gt; max) {
+                max = x;
+                maxCount = 1;
+            } else if (x == max) {
+                maxCount++;
+            }
+        }
+        int blocks = max - 1;
+        int blockLen = n + 1;
+        int tail = maxCount;
+        return Math.max(tasks.length, blocks * blockLen + tail);
+    }
+}</code></pre>
+      </section>
+    </div>
+  </body>
+</html>

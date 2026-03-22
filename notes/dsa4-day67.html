@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Day 67 Notes — Interview problems</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>DSA 4 — Day 67 revision notes</h1>
+        <div class="hero-meta">
+          <span class="tag">Topic</span>
+          <span class="tag">Interview problems</span>
+        </div>
+      </header>
+
+      <p class="prose" style="margin-bottom: 1.5rem">
+        Mixed patterns (hashing, two pointers, greedy, etc.). Add more problems to this day in
+        <code>js/problems-data.js</code> as you go.
+      </p>
+
+      <section class="section" id="patterns-beginner">
+        <h2>Big ideas (explained simply)</h2>
+
+        <h3 class="notes-subh">Minimum distance between equal elements</h3>
+        <div class="prose">
+          <p>
+            You need two indices with the same array value and you want the <strong>smallest</strong>
+            index difference. Walk the array once. Remember <strong>where you last saw</strong> each
+            value (hash map: value → last index). When the same value appears again, the distance is
+            <code>now − last</code>; keep the global minimum. No need to store every index.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">“K places apart” — sort when each item moves ≤ B positions</h3>
+        <div class="prose">
+          <p>
+            Everyone has a distinct priority; in sorted order, nobody moves more than <code>B</code>
+            slots from their original position. The next smallest priority in the whole line must
+            already appear among the next <code>B + 1</code> people in the current queue — so keep a
+            <strong>min-heap</strong> of the next up-to-<code>B + 1</code> values: repeatedly
+            <code>offer</code> the next person, and once the window is full enough, <code>poll</code>
+            the minimum to build the sorted output. Total time <code>O(N log B)</code>.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Minimum window substring</h3>
+        <div class="prose">
+          <p>
+            You need all characters of <code>B</code> (with repeats) inside a substring of
+            <code>A</code>. Expand a right pointer until the window is valid, then move the left
+            pointer to tighten. Track the shortest length; if two windows tie, keep the one with the
+            smaller starting index. Character counts are usually small fixed arrays (ASCII).
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Problems (this day)</h2>
+        <ul class="prose" style="list-style: none; padding: 0; margin: 0">
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day67/shaggy-and-distances.html">Q1. Shaggy and distances</a>
+            — hash map, last index
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day67/k-places-apart.html">Q2. K places apart</a>
+            — min-heap, <code>O(N log B)</code> sort
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day67/minimum-window-substring.html">Q3. Minimum window substring</a>
+            — sliding window, frequencies
+          </li>
+        </ul>
+      </section>
+    </div>
+  </body>
+</html>

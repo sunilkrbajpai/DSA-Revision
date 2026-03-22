@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Another coin problem — DSA 4 Day 65</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q6. Another coin problem</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 65</span>
+          <span class="tag">Heap sort &amp; greedy</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(log A)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(1)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            Coins are <span class="rev-hl">1, 5, 25, …</span> i.e. <code>5<sup>0</sup>, 5<sup>1</sup>, 5<sup>2</sup>, …</code>
+          </li>
+          <li>
+            Minimum coins = <strong>sum of digits</strong> of <code>A</code> in
+            <span class="rev-hl">base 5</span> (canonical / greedy system).
+          </li>
+          <li><strong>Code:</strong> repeat <code>ans += A % 5</code>, <code>A /= 5</code>.</li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem</h2>
+        <div class="prose">
+          <p>
+            Coin values are <code>1, 5, 25, 125, …</code> — for each <code>k ≥ 0</code>, there is a
+            coin of value <code>5<sup>k</sup></code>. You have unlimited coins of each type.
+          </p>
+          <p>
+            Given an integer <code>A</code> (the cost), find the <strong>minimum number of coins</strong>
+            whose values sum to <code>A</code> exactly.
+          </p>
+          <p>
+            <strong>Constraints:</strong>             <code>1 ≤ A ≤ 2 × 10<sup>9</sup></code>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input &amp; output)</h2>
+        <p class="examples-lead">
+          <strong>Input:</strong> single integer <code>A</code> (amount to pay).
+          <strong>Output:</strong> minimum number of coins (powers of 5).
+        </p>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = 47</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>7</code></pre>
+          </div>
+          <p class="io-hint"><code>47 = 142₅</code> → digits sum <code>1 + 4 + 2 = 7</code>.</p>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = 9</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>4</code></pre>
+          </div>
+          <p class="io-hint"><code>9 = 14₅</code> → <code>1 + 4 = 4</code> coins.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p>
+            Write <code>A</code> in base 5:
+            <code>A = d<sub>0</sub> + d<sub>1</sub>·5 + d<sub>2</sub>·5² + …</code> with each
+            <code>d<sub>i</sub> ∈ {0,1,2,3,4}</code>. Using <code>d<sub>i</sub></code> coins of value
+            <code>5<sup>i</sup></code> achieves the sum, and no representation uses fewer coins (each
+            larger coin replaces five smaller ones).
+          </p>
+          <p>
+            Extracting digits: <code>d<sub>0</sub> = A mod 5</code>, then
+            <code>A ← ⌊A/5⌋</code>, repeat. The answer is <code>Σ d<sub>i</sub></code>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">DP on amount</h3>
+              <span class="badge badge--tc">TC O(A) · SC O(A)</span>
+            </div>
+            <p class="detail">Unnecessary when <code>A</code> is up to <code>2×10<sup>9</sup></code>.</p>
+          </article>
+
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Base-5 digit sum</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(log A) · SC O(1)</span>
+            </div>
+            <p class="detail">One loop: add <code>A % 5</code>, divide <code>A</code> by 5.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>public class Solution {
+    public int solve(int A) {
+        int minCoins = 0;
+
+        while (A &gt; 0) {
+            <span class="cmt">// A % 5 = count of 5^0 coins at this step; then shift to next digit</span>
+            minCoins += A % 5;
+            A = A / 5;
+        }
+
+        return minCoins;
+    }
+}</code></pre>
+        <p class="prose" style="margin-top: 1rem">
+          If you prefer <code>long</code> for intermediate values, use <code>long a = A</code> in the
+          loop while the constraints are still safe for <code>int</code> here.
+        </p>
+      </section>
+
+      <section class="section">
+        <h2>Dry run</h2>
+        <div class="prose">
+          <p>
+            <strong>Example 1:</strong> <code>A = 47</code>. <code>47 % 5 = 2</code> → sum 2,
+            <code>47/5 = 9</code>. <code>9 % 5 = 4</code> → sum 6, <code>9/5 = 1</code>.
+            <code>1 % 5 = 1</code> → sum <strong>7</strong>, <code>1/5 = 0</code>. Coins: two 1s, four 5s,
+            one 25 → 7 coins.
+          </p>
+          <p>
+            <strong>Example 2:</strong> <code>A = 9</code>. <code>9 % 5 = 4</code>, then
+            <code>1 % 5 = 1</code> → total digit sum <strong>5</strong>.
+          </p>
+        </div>
+      </section>
+
+      <p class="footer-note">
+        Pure number-theory / greedy; same digit idea as “minimum coins” for
+        <span class="rev-hl">canonical</span> systems (powers of a single base).
+      </p>
+    </div>
+  </body>
+</html>

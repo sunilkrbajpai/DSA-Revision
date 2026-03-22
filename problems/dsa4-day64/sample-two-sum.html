@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sample: Two Sum — DSA 4 Day 64</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Sample: Two Sum</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 64</span>
+          <span class="tag">Heaps: Introduction</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(n)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(n)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>For each <code>x</code>, need <span class="rev-hl">target − x</span> in map.</li>
+          <li><strong>Map:</strong> value → index for elements <em>already</em> seen.</li>
+          <li><strong>One pass:</strong> O(n) time, O(n) space.</li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem</h2>
+        <div class="prose">
+          <p>
+            Given an array of integers <code>nums</code> and an integer <code>target</code>, return
+            <strong>indices</strong> <code>i</code> and <code>j</code> such that
+            <code>nums[i] + nums[j] == target</code>. You may assume exactly one solution exists, and
+            you             cannot use the same element twice.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input &amp; output)</h2>
+        <p class="examples-lead">
+          <strong>Input:</strong> array <code>nums</code>, integer <code>target</code>.
+          <strong>Output:</strong> two indices <code>[i, j]</code> with <code>i &lt; j</code> (or your
+          platform’s format).
+        </p>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>nums = [2, 7, 11, 15]
+target = 9</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>[0, 1]</code></pre>
+          </div>
+          <p class="io-hint">Because nums[0] + nums[1] = 2 + 7 = 9.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p>
+            You need pairs that sum to <code>target</code>. For each number <code>x</code>, the partner
+            you need is <code>target - x</code>. If you have seen <code>target - x</code> before, you have
+            your answer.
+          </p>
+          <ol>
+            <li>Scan the array from left to right.</li>
+            <li>Keep a map from value → index for numbers already seen.</li>
+            <li>For current index <code>i</code> and value <code>x</code>, if <code>map</code> contains
+              <code>target - x</code>, return that index and <code>i</code>.</li>
+            <li>Otherwise store <code>x → i</code> and continue.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Brute force</h3>
+              <span class="badge badge--tc">TC O(n²) · SC O(1)</span>
+            </div>
+            <p class="detail">
+              Try every pair <code>(i, j)</code> with nested loops. Simple but slow on large inputs.
+            </p>
+          </article>
+
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Sort + two pointers</h3>
+              <span class="badge badge--tc">TC O(n log n) · SC O(n)</span>
+            </div>
+            <p class="detail">
+              Sort a copy with indices attached, then use two pointers from both ends. Works but loses
+              original index order unless you track pairs carefully; hash map is usually simpler for
+              “return indices”.
+            </p>
+          </article>
+
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Hash map (one pass)</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(n) · SC O(n)</span>
+            </div>
+            <p class="detail">
+              Single pass with a <code>HashMap</code> from value to index. For each element, check if
+              complement exists; best balance of time and clarity for this problem.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java) — recommended</h2>
+        <pre class="code-tight"><code>import java.util.HashMap;
+import java.util.Map;
+
+class Solution {
+    public int[] twoSum(int[] nums, int target) {
+        Map&lt;Integer, Integer&gt; indexByValue = new HashMap&lt;&gt;();
+        for (int i = 0; i &lt; nums.length; i++) {
+            int need = target - nums[i];
+            if (indexByValue.containsKey(need)) {
+                return new int[] { indexByValue.get(need), i };
+            }
+            <span class="cmt">// Store later complement lookups</span>
+            indexByValue.put(nums[i], i);
+        }
+        return new int[0]; <span class="cmt">// problem guarantees one solution</span>
+    }
+}</code></pre>
+      </section>
+
+      <section class="section">
+        <h2>Dry run</h2>
+        <p class="prose" style="margin-bottom: 1rem">
+          <code>nums = [2, 7, 11, 15]</code>, <code>target = 9</code>. Map stores
+          <strong>value → index</strong> for elements we have already processed.
+        </p>
+        <div class="dryrun-table-wrap">
+          <table class="dryrun">
+            <thead>
+              <tr>
+                <th>Step</th>
+                <th>i</th>
+                <th>nums[i]</th>
+                <th>need = target − nums[i]</th>
+                <th>Map before</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td>0</td>
+                <td>2</td>
+                <td>7</td>
+                <td>{}</td>
+                <td>7 not in map → put 2→0</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td>1</td>
+                <td>7</td>
+                <td>2</td>
+                <td>{2→0}</td>
+                <td>2 in map → return [0, 1]</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <p class="footer-note">
+        Replace this file when you add your own problems; keep the same sections for consistent
+        revision. Duplicate <code>sample-two-sum.html</code> as a starting point.
+      </p>
+    </div>
+  </body>
+</html>

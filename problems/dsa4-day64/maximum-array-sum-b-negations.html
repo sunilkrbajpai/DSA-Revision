@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Maximum array sum after B negations — DSA 4 Day 64</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q7. Maximum array sum after B negations</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 64</span>
+          <span class="tag">Heaps: Introduction</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(n log n)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(1) extra (sort in place)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li><strong>Sort</strong> then flip <span class="rev-hl">negatives left → right</span> while <code>B &gt; 0</code>.</li>
+          <li><strong>Leftover <code>B</code>:</strong> only <span class="rev-hl">parity</span> matters — odd → flip smallest element once → <code>sum − 2×min</code>.</li>
+          <li><strong>Don’t</strong> simulate all <code>B</code> if <code>B</code> is huge.</li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem</h2>
+        <div class="prose">
+          <p>
+            Given an integer array <code>A</code> and an integer <code>B</code>, you must perform
+            <strong>exactly</strong> <code>B</code> operations. One operation: choose any index
+            <code>i</code> and replace <code>A[i]</code> by <code>−A[i]</code> (you may flip the same
+            index many times).
+          </p>
+          <p>
+            Maximize the <strong>sum</strong> of all elements after exactly <code>B</code>
+            operations.
+          </p>
+          <p>
+            <strong>Constraints:</strong> <code>1 ≤ |A| ≤ 5·10<sup>5</sup></code>,
+            <code>1 ≤ B ≤ 5·10<sup>6</sup></code>,             <code>−100 ≤ A[i] ≤ 100</code>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input &amp; output)</h2>
+        <p class="examples-lead">
+          <strong>Input:</strong> array <code>A</code>, integer <code>B</code> (exactly
+          <code>B</code> flips). <strong>Output:</strong> maximum possible sum after all operations.
+        </p>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [2, -3, -1, 5]
+B = 2</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>11</code></pre>
+          </div>
+          <p class="io-hint">Flip negatives first to increase sum; leftover ops depend on parity.</p>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [1, 2, 3]
+B = 2</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>6</code></pre>
+          </div>
+          <p class="io-hint">All positive: use two flips on the same smallest element → values return → sum stays 6.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p>
+            <strong>Flipping a negative number</strong> increases the sum (moves toward positive).
+            So while you still have operations, you should flip negative values — and the most
+            negative ones first — to gain as much as possible.
+          </p>
+          <p>
+            After all numbers are non-negative (or you run out of negatives), any remaining operation
+            pair-flips the same element twice and changes nothing. So only the
+            <strong>parity</strong> of leftover <code>B</code> matters: if <code>B</code> is odd, you
+            must negate one element exactly once more. To hurt the sum as little as possible, negate
+            the <strong>smallest current value</strong> (smallest magnitude among positives), which
+            changes the total sum by <code>−2 × value</code> (from <code>+x</code> to
+            <code>−x</code>).
+          </p>
+          <p>
+            Algorithm: <code>Arrays.sort(A)</code>, walk from the left and flip negatives while
+            <code>B &gt; 0</code>. Then compute the sum and the minimum element. If
+            <code>B</code> is odd, subtract <code>2 × minElement</code> from the sum.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Simulate B flips with a heap</h3>
+              <span class="badge badge--tc">TC O((n + B) log n) · SC O(n)</span>
+            </div>
+            <p class="detail">
+              Repeatedly flip the element with minimum absolute value — correct, but
+              <code>B</code> can be <code>5·10<sup>6</sup></code> — too slow.
+            </p>
+          </article>
+
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Sort + greedy flips + parity fix</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(n log n) · SC O(1)</span>
+            </div>
+            <p class="detail">
+              Flip negatives in ascending order, then adjust the sum once if remaining
+              <code>B</code> is odd. No need to simulate all <code>B</code> steps.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>import java.util.Arrays;
+
+public class Solution {
+    public int solve(int[] A, int B) {
+        Arrays.sort(A);
+
+        <span class="cmt">// Greedy: turn negatives positive from smallest (most negative) side</span>
+        for (int i = 0; i &lt; A.length; i++) {
+            if (A[i] &lt; 0 &amp;&amp; B &gt; 0) {
+                A[i] = -A[i];
+                B--;
+            }
+        }
+
+        int totalSum = 0;
+        int minElement = Integer.MAX_VALUE;
+
+        for (int num : A) {
+            totalSum += num;
+            if (num &lt; minElement) {
+                minElement = num;
+            }
+        }
+
+        <span class="cmt">// Odd remaining flips: best to negate the current minimum</span>
+        if (B % 2 != 0) {
+            totalSum -= 2 * minElement;
+        }
+
+        return totalSum;
+    }
+}</code></pre>
+      </section>
+
+      <section class="section">
+        <h2>Why odd <code>B</code> subtracts <code>2 × min</code></h2>
+        <div class="prose">
+          <p>
+            Let the sum after flipping all chosen negatives be <code>S</code>, and let
+            <code>m</code> be the smallest element in the array now. If an odd number of operations
+            remain, the optimal last move is to flip <code>m</code> to <code>−m</code>, so the new
+            sum is <code>S − 2m</code>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Dry run — Example 1</h2>
+        <p class="prose" style="margin-bottom: 1rem">
+          <code>A = [24, -68, -29, -9, 84]</code>, <code>B = 4</code>. After sort:
+          <code>[-68, -29, -9, 24, 84]</code>.
+        </p>
+        <div class="prose">
+          <ol>
+            <li>Flip <code>−68 → 68</code>, <code>B = 3</code></li>
+            <li>Flip <code>−29 → 29</code>, <code>B = 2</code></li>
+            <li>Flip <code>−9 → 9</code>, <code>B = 1</code></li>
+            <li>No more negative entries at the start; remaining <code>B = 1</code> (odd).</li>
+          </ol>
+          <p>
+            Array is <code>[68, 29, 9, 24, 84]</code>, sum <code>= 214</code>,
+            <code>min = 9</code>. Odd leftover: <code>214 − 2×9 = 196</code>, matching
+            <code>[24, 68, 29, -9, 84]</code> in the statement.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Dry run — Example 2</h2>
+        <p class="prose">
+          <code>B = 10</code> is even. After flipping every negative in sorted order, no parity
+          penalty applies (<code>B % 2 == 0</code> at the end). The final array in the statement sums
+          to <strong>362</strong>.
+        </p>
+      </section>
+
+      <section class="section">
+        <h2>Edge cases</h2>
+        <div class="prose">
+          <ul>
+            <li><code>B = 0</code>: return sum of <code>A</code> (not in constraint range, but safe).</li>
+            <li>
+              All numbers already positive and <code>B</code> odd: subtract <code>2 × min(A)</code>.
+            </li>
+            <li>
+              Value range is small, but sums need a <code>long</code> if constraints grow — current
+              limits fit <code>int</code>.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <p class="footer-note">
+        Same “greedy then parity” idea as many sign-flip problems; related theme to
+        <a href="minimum-largest-element.html">Q5. Minimum largest element</a> (optimize under
+        operations), different objective.
+      </p>
+    </div>
+  </body>
+</html>

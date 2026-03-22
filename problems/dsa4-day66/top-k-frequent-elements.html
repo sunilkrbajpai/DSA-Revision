@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Top K frequent elements — DSA 4 Day 66</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q7. Top K frequent elements</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 66</span>
+          <span class="tag">Additional on heaps &amp; greedy</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(N log K)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(U)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            Count frequencies with a <strong>hash map</strong>, then keep the
+            <span class="rev-hl">K largest by frequency</span> using a
+            <strong>min-heap</strong> of size <code>K</code> (pairs: freq, value).
+          </li>
+          <li>
+            Same “cap at K with min-heap” idea as streaming top-<code>K</code> and
+            <a href="ath-largest-element.html">Ath largest element</a>, but keys are
+            distinct values and the heap orders by frequency.
+          </li>
+          <li>
+            Alternative: <strong>bucket sort</strong> by frequency → O(N) when frequencies are
+            bounded; heap version is the usual interview default.
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem</h2>
+        <div class="prose">
+          <p>
+            Given an integer array and <code>K</code>, return the <code>K</code> most frequent
+            elements (any order is fine unless the platform fixes it). Ties can be broken
+            arbitrarily.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input &amp; output)</h2>
+        <p class="examples-lead">
+          <strong>Input:</strong> array <code>nums</code> and integer <code>k</code>.
+          <strong>Output:</strong> array of <code>k</code> distinct values with highest frequency (any
+          order unless the platform says otherwise).
+        </p>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>nums = [1, 1, 1, 2, 2, 3]
+k = 2</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>[1, 2]</code></pre>
+          </div>
+          <p class="io-hint"><code>1</code> appears 3 times, <code>2</code> appears 2 times — top 2 frequent.</p>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>nums = [1]
+k = 1</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>[1]</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p>
+            You need the <code>K</code> largest keys in “frequency space.” A min-heap of size
+            <code>K</code> on <code>(frequency, value)</code> evicts the least frequent among the
+            current candidates—exactly like keeping the <code>K</code> largest frequencies.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Sort by frequency</h3>
+              <span class="badge badge--tc">TC O(N log N)</span>
+            </div>
+            <p class="detail">Count, then sort unique values by freq — works when <code>U log U</code> is OK.</p>
+          </article>
+
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Hash map + min-heap of size K</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(N log K) · SC O(U)</span>
+            </div>
+            <p class="detail"><code>U</code> = number of distinct values.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>import java.util.*;
+
+public class Solution {
+    public int[] topKFrequent(int[] nums, int k) {
+        Map&lt;Integer, Integer&gt; freq = new HashMap&lt;&gt;();
+        for (int x : nums) {
+            freq.merge(x, 1, Integer::sum);
+        }
+        <span class="cmt">// min-heap by frequency; evict smallest freq when size &gt; k</span>
+        PriorityQueue&lt;int[]&gt; pq = new PriorityQueue&lt;&gt;(Comparator.comparingInt(a -&gt; a[1]));
+        for (Map.Entry&lt;Integer, Integer&gt; e : freq.entrySet()) {
+            pq.offer(new int[] { e.getKey(), e.getValue() });
+            if (pq.size() &gt; k) {
+                pq.poll();
+            }
+        }
+        int[] ans = new int[k];
+        for (int i = k - 1; i &gt;= 0; i--) {
+            ans[i] = pq.poll()[0];
+        }
+        return ans;
+    }
+}</code></pre>
+      </section>
+    </div>
+  </body>
+</html>

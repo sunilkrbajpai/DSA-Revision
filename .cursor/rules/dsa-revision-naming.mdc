@@ -1,0 +1,14 @@
+---
+description: Display naming for DSA revision HTML and problem metadata
+alwaysApply: true
+---
+
+# DSA revision naming
+
+- Write the module label as **DSA 4** (space between "DSA" and the number), not `DSA4`, in:
+  - `js/problems-data.js` → `module` field
+  - HTML `<title>`, hero tags, and any visible copy
+- Folder paths may stay slug-style (e.g. `problems/dsa4-day64/`) for URLs; display text must use **DSA 4**.
+- New days: use `problems/dsa4-day<NN>/`, set `day` and optional `topic` in `js/problems-data.js` (topic is shown per day on the index; e.g. Day 64 **Heaps: Introduction**, Day 65 **Heap sort & greedy**, Day 66 **Additional on heaps & greedy**).
+- Problem numbering restarts per day (Q1, Q2, …) in titles.
+- Optional `mustKnow: true` in `js/problems-data.js` — gold tile on the index for “must practice / interview” emphasis.

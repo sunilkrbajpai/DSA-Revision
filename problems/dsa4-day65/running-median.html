@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Running median — DSA 4 Day 65</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q1. Running median</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 65</span>
+          <span class="tag">Heap sort &amp; greedy</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(n log n)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(n)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li><strong>Two heaps:</strong> <span class="rev-hl">max-heap</span> = lower half, <span class="rev-hl">min-heap</span> = upper half.</li>
+          <li><strong>Balance:</strong> <code>maxHeap.size()</code> equals <code>minHeap.size()</code> or +1.</li>
+          <li><strong>Median (this problem):</strong> always <code>maxHeap.peek()</code> — lower middle when <code>N</code> even.</li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem</h2>
+        <div class="prose">
+          <p>
+            You are given delivery times in array <code>A</code>. Process elements left to right. After
+            each new value, consider the multiset of all values seen so far, sort it, and output the
+            <strong>median</strong> under these rules:
+          </p>
+          <ul>
+            <li>
+              If the current count <code>N</code> is <strong>odd</strong>, median =
+              <code>B[N / 2]</code> (0-based index) in sorted array <code>B</code>.
+            </li>
+            <li>
+              If <code>N</code> is <strong>even</strong>, median =
+              <code>B[N / 2 − 1]</code> (lower of the two middle values).
+            </li>
+          </ul>
+          <p>
+            Return array <code>C</code> where <code>C[i]</code> is the median after processing
+            <code>A[0..i]</code>.
+          </p>
+          <p>
+            <strong>Constraints:</strong> <code>1 ≤ |A| ≤ 10<sup>5</sup></code>,
+            <code>1 ≤ A[i] ≤ 10<sup>9</sup></code>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input &amp; output)</h2>
+        <p class="examples-lead">
+          <strong>Input:</strong> array <code>A</code> (stream of values). <strong>Output:</strong>
+          array <code>C</code> of same length — median after each prefix (rule for even length given
+          in the problem above).
+        </p>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [5, 15, 1]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>C = [5, 5, 5]</code></pre>
+          </div>
+          <p class="io-hint">After [5] median 5; after [5,15] lower middle is 5; after [1,5,15] median 5.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p>
+            Sorting the whole prefix after every insertion is <code>O(i log i)</code> per step — too
+            slow. Maintain two heaps:
+          </p>
+          <ul>
+            <li>
+              <strong>Max-heap</strong> (<code>PriorityQueue</code> with
+              <code>Collections.reverseOrder()</code>): stores the smaller half of numbers (and the
+              extra middle element when <code>N</code> is odd).
+            </li>
+            <li>
+              <strong>Min-heap</strong>: stores the larger half.
+            </li>
+          </ul>
+          <p>
+            Invariant: <code>maxHeap.size() == minHeap.size()</code> or
+            <code>maxHeap.size() == minHeap.size() + 1</code>. Then the median required by the
+            statement (lower middle when <code>N</code> is even) is always
+            <code>maxHeap.peek()</code>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Sort prefix each step</h3>
+              <span class="badge badge--tc">TC O(n² log n) · SC O(n)</span>
+            </div>
+            <p class="detail">Correct but not fast enough for <code>|A| = 10<sup>5</sup></code>.</p>
+          </article>
+
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Two heaps (streaming median)</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(n log n) · SC O(n)</span>
+            </div>
+            <p class="detail">
+              Insert into one heap, rebalance, read median from max-heap top — standard heap pattern
+              for online medians.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>import java.util.Collections;
+import java.util.PriorityQueue;
+
+public class Solution {
+    public int[] solve(int[] A) {
+        int n = A.length;
+        int[] C = new int[n];
+
+        <span class="cmt">// Smaller half (max at top) — holds the “lower median” for even N</span>
+        PriorityQueue&lt;Integer&gt; maxHeap = new PriorityQueue&lt;&gt;(Collections.reverseOrder());
+        PriorityQueue&lt;Integer&gt; minHeap = new PriorityQueue&lt;&gt;();
+
+        for (int i = 0; i &lt; n; i++) {
+            int currentDeliveryTime = A[i];
+
+            if (maxHeap.isEmpty() || currentDeliveryTime &lt;= maxHeap.peek()) {
+                maxHeap.offer(currentDeliveryTime);
+            } else {
+                minHeap.offer(currentDeliveryTime);
+            }
+
+            <span class="cmt">// maxHeap may have at most one more element than minHeap</span>
+            if (maxHeap.size() &gt; minHeap.size() + 1) {
+                minHeap.offer(maxHeap.poll());
+            } else if (minHeap.size() &gt; maxHeap.size()) {
+                maxHeap.offer(minHeap.poll());
+            }
+
+            C[i] = maxHeap.peek();
+        }
+
+        return C;
+    }
+}</code></pre>
+      </section>
+
+      <section class="section">
+        <h2>Dry run — Example 1</h2>
+        <p class="prose" style="margin-bottom: 1rem">
+          <code>A = [1, 2, 5, 4, 3]</code> → <code>C = [1, 1, 2, 2, 3]</code>.
+        </p>
+        <div class="dryrun-table-wrap">
+          <table class="dryrun">
+            <thead>
+              <tr>
+                <th>Prefix</th>
+                <th>Sorted</th>
+                <th>Median rule</th>
+                <th>C[i]</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>[1]</td>
+                <td>[1]</td>
+                <td>odd → B[0]</td>
+                <td>1</td>
+              </tr>
+              <tr>
+                <td>[1, 2]</td>
+                <td>[1, 2]</td>
+                <td>even → B[0]</td>
+                <td>1</td>
+              </tr>
+              <tr>
+                <td>[1, 2, 5]</td>
+                <td>[1, 2, 5]</td>
+                <td>odd → B[1]</td>
+                <td>2</td>
+              </tr>
+              <tr>
+                <td>[1, 2, 5, 4]</td>
+                <td>[1, 2, 4, 5]</td>
+                <td>even → B[1]</td>
+                <td>2</td>
+              </tr>
+              <tr>
+                <td>[1, 2, 5, 4, 3]</td>
+                <td>[1, 2, 3, 4, 5]</td>
+                <td>odd → B[2]</td>
+                <td>3</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Dry run — Example 2</h2>
+        <p class="prose">
+          <code>A = [5, 17, 100, 11]</code> → <code>C = [5, 5, 17, 11]</code> (prefix medians as in the
+          statement).
+        </p>
+      </section>
+
+      <section class="section">
+        <h2>Note on “even” median</h2>
+        <div class="prose">
+          <p>
+            The problem fixes the even-length median to the <strong>lower</strong> middle element. If
+            the statement instead asked for the upper middle or the average of two middles, the heap
+            balance rule would change — always match the definition in the problem text.
+          </p>
+        </div>
+      </section>
+
+      <p class="footer-note">
+        Related: <a href="../dsa4-day64/heap-queries.html">Day 64 · Q4. Heap queries</a> for
+        <code>PriorityQueue</code> practice.
+      </p>
+    </div>
+  </body>
+</html>

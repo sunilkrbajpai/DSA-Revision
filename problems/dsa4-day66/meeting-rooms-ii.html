@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Meeting rooms II — DSA 4 Day 66</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q9. Meeting rooms II</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 66</span>
+          <span class="tag">Additional on heaps &amp; greedy</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(N log N)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(N)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            Intervals <code>[start, end)</code> (or end inclusive with care). Sort by
+            <span class="rev-hl">start time</span>.
+          </li>
+          <li>
+            <strong>Min-heap of end times</strong> = when each “room” becomes free. For the next
+            meeting, if <code>earliestEnd ≤ start</code>, <span class="rev-hl">reuse</span> that
+            room (<code>poll</code>); always <code>offer</code> this meeting’s end.
+          </li>
+          <li>
+            Heap size at the end = minimum number of rooms. Same pattern as CPU / train platforms.
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem</h2>
+        <div class="prose">
+          <p>
+            Given meeting time ranges <code>[start, end]</code> with <code>start &lt; end</code>, find
+            the <strong>minimum</strong> number of conference rooms so no two overlapping meetings use
+            the same room. Two meetings overlap if their time ranges intersect (touching only at an
+            endpoint is usually <strong>non</strong>-overlapping: if one ends when the next starts, one
+            room can host both — use <code>peek() ≤ start</code> as below).
+          </p>
+          <p>
+            <strong>Constraints:</strong> <code>1 ≤ N ≤ 10<sup>4</sup></code>,
+            <code>0 ≤ start &lt; end ≤ 10<sup>6</sup></code> (typical InterviewBit limits).
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input &amp; output)</h2>
+        <p class="examples-lead">
+          <strong>InterviewBit / platform format:</strong> first argument <code>A</code> = number of
+          meetings (= <code>B.length</code>); second argument <code>B</code> is an
+          <code>A × 2</code> array, each row <code>[start, end]</code>.
+          <strong>Output:</strong> one integer — minimum rooms.
+          <em>LeetCode-style APIs often pass only <code>int[][] intervals</code> — same algorithm.</em>
+        </p>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = 3
+B = [
+  [0,  30],
+  [5,  10],
+  [15, 20]
+]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>2</code></pre>
+          </div>
+          <p class="io-hint">
+            Room 1: [0, 30]. Room 2: [5, 10] then [15, 20] (non-overlapping in time order).
+          </p>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = 1
+B = [[0, 1]]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>1</code></pre>
+          </div>
+          <p class="io-hint">Only one meeting → one room.</p>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Extra (LeetCode-style)</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>intervals = [[7, 10], [2, 4]]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>1</code></pre>
+          </div>
+          <p class="io-hint">No overlap — one room is enough.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p>
+            Chronological sweep: each room is “busy until” an end time. The earliest finishing room
+            is the best one to reuse—hence a min-heap on end times.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Two pointers on sorted starts / ends</h3>
+              <span class="badge badge--tc">TC O(N log N)</span>
+            </div>
+            <p class="detail">Sweep line variant; same complexity, heap is easier to explain.</p>
+          </article>
+
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Sort by start + min-heap of end times</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(N log N) · SC O(N)</span>
+            </div>
+            <p class="detail">Standard interview solution.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <p class="prose" style="margin-top: 0">
+          Platform signature <code>solve(int A, int[][] B)</code> — <code>A</code> equals
+          <code>B.length</code>; you can ignore <code>A</code> and only use <code>B</code>.
+        </p>
+        <pre class="code-tight"><code>import java.util.Arrays;
+import java.util.PriorityQueue;
+
+public class Solution {
+    public int solve(int A, int[][] B) {
+        return minMeetingRooms(B);
+    }
+
+    public int minMeetingRooms(int[][] intervals) {
+        Arrays.sort(intervals, (a, b) -&gt; Integer.compare(a[0], b[0]));
+        PriorityQueue&lt;Integer&gt; pq = new PriorityQueue&lt;&gt;();
+        for (int[] it : intervals) {
+            if (!pq.isEmpty() &amp;&amp; pq.peek() &lt;= it[0]) {
+                pq.poll();
+            }
+            pq.offer(it[1]);
+        }
+        return pq.size();
+    }
+}</code></pre>
+        <p class="prose" style="margin-top: 1rem">
+          <span class="cmt">Reuse</span> when a room frees at or before this meeting’s start; otherwise
+          open a new room (heap grows). Final <code>pq.size()</code> = minimum rooms.
+        </p>
+      </section>
+    </div>
+  </body>
+</html>

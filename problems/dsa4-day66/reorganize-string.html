@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reorganize string — DSA 4 Day 66</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q11. Reorganize string (no adjacent same)</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 66</span>
+          <span class="tag">Additional on heaps &amp; greedy</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(N)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(1)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            Feasible iff every character count <code>≤ ⌈N/2⌉</code> (for length <code>N</code>).
+            Otherwise impossible.
+          </li>
+          <li>
+            <strong>Greedy + max-heap</strong>: repeatedly pick the most frequent letter different
+            from the last placed (cooldown of 1). Pair with a small <strong>wait queue</strong> for
+            letters on cooldown.
+          </li>
+          <li>
+            <strong>Array placement</strong> (below): fill even indices with the most frequent char,
+            then odd indices — <span class="rev-hl">O(N)</span>, no heap bugs in an interview.
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem</h2>
+        <div class="prose">
+          <p>
+            Rearrange letters so no two adjacent are equal, or report impossible. Lowercase English
+            letters is typical.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input &amp; output)</h2>
+        <p class="examples-lead">
+          <strong>Input:</strong> string <code>s</code>. <strong>Output:</strong> any valid rearrangement
+          with no two equal letters adjacent, or empty string <code>""</code> if impossible.
+        </p>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>s = "aab"</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>"aba"</code></pre>
+          </div>
+          <p class="io-hint">Valid: <code>a</code> and <code>a</code> are not next to each other.</p>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>s = "aaab"</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>""</code></pre>
+          </div>
+          <p class="io-hint">Three <code>a</code>s cannot be separated — impossible.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p>
+            The dominant letter must be spread out: at most half (rounded up) of the string can be the
+            same character. After that, interleaving even/odd positions always works.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Count + even/odd fill</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(N) · SC O(1)</span>
+            </div>
+            <p class="detail">Place max-frequency letter at 0, 2, 4, … then fill the rest.</p>
+          </article>
+
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Max-heap + wait queue</h3>
+              <span class="badge badge--tc">TC O(N log σ)</span>
+            </div>
+            <p class="detail">Classic “greedy scheduling” presentation.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java) — even/odd placement</h2>
+        <pre class="code-tight"><code>public class Solution {
+    public String reorganizeString(String s) {
+        int[] cnt = new int[26];
+        for (char c : s.toCharArray()) {
+            cnt[c - 'a']++;
+        }
+        int max = 0;
+        int letter = 0;
+        for (int i = 0; i &lt; 26; i++) {
+            if (cnt[i] &gt; max) {
+                max = cnt[i];
+                letter = i;
+            }
+        }
+        if (max &gt; (s.length() + 1) / 2) {
+            return "";
+        }
+        char[] res = new char[s.length()];
+        int idx = 0;
+        while (cnt[letter] &gt; 0) {
+            res[idx] = (char) ('a' + letter);
+            idx += 2;
+            cnt[letter]--;
+        }
+        for (int i = 0; i &lt; 26; i++) {
+            while (cnt[i] &gt; 0) {
+                if (idx &gt;= s.length()) {
+                    idx = 1;
+                }
+                res[idx] = (char) ('a' + i);
+                idx += 2;
+                cnt[i]--;
+            }
+        }
+        return new String(res);
+    }
+}</code></pre>
+      </section>
+    </div>
+  </body>
+</html>

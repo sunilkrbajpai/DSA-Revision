@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Assign mice to holes — DSA 4 Day 65</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q4. Assign mice to holes</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 65</span>
+          <span class="tag">Heap sort &amp; greedy</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(n log n)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(1) extra (sort in place)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            <strong>Sort</strong> both <span class="rev-hl">A</span> (mice) and
+            <span class="rev-hl">B</span> (holes).
+          </li>
+          <li>
+            Match <code>i</code>-th mouse to <code>i</code>-th hole — minimizes the
+            <strong>bottleneck</strong> distance on a line (no crossing in optimal assignment).
+          </li>
+          <li><strong>Answer:</strong> <code>max<sub>i</sub> |A[i] − B[i]|</code> after sorting.</li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem</h2>
+        <div class="prose">
+          <p>
+            There are <code>N</code> mice and <code>N</code> holes on a line. Positions are
+            <code>A[ ]</code> for mice and <code>B[ ]</code> for holes. Each hole holds one mouse. A
+            mouse moves left or right one unit per minute. Assign mice to holes so that the time
+            when the <strong>last</strong> mouse enters its hole is as small as possible (minimize
+            the maximum travel time).
+          </p>
+          <p>
+            <strong>Constraints:</strong> <code>1 ≤ N ≤ 10<sup>5</sup></code>,
+            <code>−10<sup>9</sup> ≤ A[i], B[i] ≤ 10<sup>9</sup></code>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input &amp; output)</h2>
+        <p class="examples-lead">
+          <strong>Input:</strong> array <code>A</code> (mouse positions), array <code>B</code> (hole
+          positions), same length. <strong>Output:</strong> minimum possible
+          <strong>maximum</strong> distance among all pairs (minimize the last mouse’s time).
+        </p>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [4, -4, 2]
+B = [4, 0, 5]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>4</code></pre>
+          </div>
+          <p class="io-hint">Sort A → [−4, 2, 4], sort B → [0, 4, 5]; distances 4, 2, 1 → max = 4.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p>
+            On a line, an optimal bijection between mice and holes never has two assignments
+            “cross” (if you swap a crossing pair, the maximum distance does not increase). After
+            sorting both arrays, the <span class="rev-hl">i-th smallest mouse</span> should go to the
+            <span class="rev-hl">i-th smallest hole</span>.
+          </p>
+          <p>
+            If the last mouse finishes at time <code>T</code>, every mouse must reach a hole within
+            <code>T</code> minutes, so we need
+            <code>max<sub>i</sub> |A[i] − B[i]|</code> minimized — achieved by the sorted matching.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Try all permutations of assignment</h3>
+              <span class="badge badge--tc">TC O(n! · n) · SC O(n)</span>
+            </div>
+            <p class="detail">Impossible for <code>N = 10<sup>5</sup></code>.</p>
+          </article>
+
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Sort + greedy pairing</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(n log n) · SC O(1)</span>
+            </div>
+            <p class="detail">
+              <code>Arrays.sort(A)</code>, <code>Arrays.sort(B)</code>, then one pass for max absolute
+              difference.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>import java.util.Arrays;
+
+public class Solution {
+    public int mice(int[] A, int[] B) {
+        Arrays.sort(A);
+        Arrays.sort(B);
+
+        int maxTime = 0;
+        for (int i = 0; i &lt; A.length; i++) {
+            <span class="cmt">// i-th smallest mouse → i-th smallest hole</span>
+            int time = (int) Math.abs((long) A[i] - (long) B[i]);
+            if (time &gt; maxTime) {
+                maxTime = time;
+            }
+        }
+        return maxTime;
+    }
+}</code></pre>
+        <p class="prose" style="margin-top: 1rem">
+          Casting to <code>long</code> before subtracting avoids overflow when
+          <code>A[i]</code> and <code>B[i]</code> are near <code>±10<sup>9</sup></code>.
+        </p>
+      </section>
+
+      <section class="section">
+        <h2>Dry run — Example 1</h2>
+        <p class="prose">
+          <code>A = [-4, 2, 3]</code>, <code>B = [0, -2, 4]</code>. Sorted:
+          <code>A = [-4, 2, 3]</code>, <code>B = [-2, 0, 4]</code>. Distances:
+          <code>|-4−(−2)|=2</code>, <code>|2−0|=2</code>, <code>|3−4|=1</code> → max <strong>2</strong>.
+        </p>
+      </section>
+
+      <section class="section">
+        <h2>Dry run — Example 2</h2>
+        <p class="prose">
+          <code>A = [-2]</code>, <code>B = [-6]</code> → <code>|-2 − (−6)| = 4</code>.
+        </p>
+      </section>
+
+      <p class="footer-note">
+        Same “sort and pair in order” pattern as
+        <a href="finish-maximum-jobs.html">Q2. Finish maximum jobs</a> (intervals) and
+        <a href="seats.html">Q3. Seats</a> (median / ordering on a line).
+      </p>
+    </div>
+  </body>
+</html>

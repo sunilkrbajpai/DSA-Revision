@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Day 64 Notes — Heaps: Introduction</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>DSA 4 — Day 64 revision notes</h1>
+        <div class="hero-meta">
+          <span class="tag">Topic</span>
+          <span class="tag">Heaps: Introduction</span>
+        </div>
+      </header>
+
+      <div class="prose" style="margin-bottom: 1.5rem">
+        <p style="margin-top: 0">
+          This day introduces heaps in Java through <code>PriorityQueue</code>. Almost every problem
+          below uses it (min-heap, sometimes max-heap with <code>Collections.reverseOrder()</code>, or a
+          custom comparator). The same API shows up again on later heap days, so we keep one
+          <strong>shared</strong> cheat sheet:
+          <a href="java-priority-queue-reference.html">Java PriorityQueue reference</a>
+          — constructors, <code>offer</code> / <code>poll</code> / <code>peek</code>, comparators, and
+          small patterns (pairs, <code>int[]</code>, etc.).
+        </p>
+      </div>
+
+      <section class="section">
+        <h2>Core ideas</h2>
+        <div class="prose">
+          <ul>
+            <li>
+              <strong>Min-heap</strong> — parent ≤ children; <code>peek()</code> is the minimum.
+              Java default <code>PriorityQueue</code>.
+            </li>
+            <li>
+              <strong>Max-heap</strong> — <code>new PriorityQueue&lt;&gt;(Collections.reverseOrder())</code>
+              for integers, or custom comparator.
+            </li>
+            <li>
+              <strong>Heapify (Floyd)</strong> — bottom-up sift-down from last parent →
+              <strong>O(n)</strong> to build heap from array.
+            </li>
+            <li>
+              <strong>Optimal merge / connect ropes</strong> — repeatedly take
+              <strong>two smallest</strong> costs; total merge cost minimized (Huffman-style greedy).
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" id="patterns-beginner">
+        <h2>Patterns &amp; when to use (explained simply)</h2>
+
+        <div class="rev-note" style="margin-bottom: 1.25rem">
+          <p style="margin: 0 0 0.5rem">
+            Below, <strong>min-heap</strong> means Java’s <code>PriorityQueue</code> with default
+            settings: it always keeps the <strong>smallest</strong> value “on top” (<code>peek()</code>).
+          </p>
+        </div>
+
+        <h3 class="notes-subh">1) “Always merge / pick the two smallest” (connect ropes, merge piles)</h3>
+        <div class="prose">
+          <p><strong>What the story is:</strong> You have many numbers (rope lengths, pile sizes). Again and again you must take <strong>two</strong> of them, combine them (sum them), pay that sum as cost, and put the new combined value back with the rest.</p>
+          <p><strong>Why a heap:</strong> Each time you need the <strong>two smallest</strong> numbers among everything you currently have. A min-heap is built exactly for “give me the smallest quickly.”</p>
+          <p><strong>What you do in code (one round):</strong></p>
+          <ol>
+            <li><code>poll()</code> once → first smallest (removed from heap).</li>
+            <li><code>poll()</code> again → second smallest.</li>
+            <li>Add them → that’s your merge cost for this step (add to answer).</li>
+            <li><code>offer(sum)</code> → put the new combined rope/pile back.</li>
+          </ol>
+          <p>Stop when only one value remains in the heap. You do <strong>not</strong> need to scan the whole array each time to find mins — that would be slow.</p>
+        </div>
+
+        <h3 class="notes-subh">2) “While input arrives, I always need the current minimum (or maximum)”</h3>
+        <div class="prose">
+          <p><strong>What it means:</strong> Data keeps changing (inserts, deletes, updates). After each change, a problem might ask: “what is the smallest value <em>right now</em>?” That’s sometimes called an <strong>online</strong> query (step by step), as opposed to one static array.</p>
+          <p><strong>Starting point:</strong> A min-heap gives you the current global minimum in <code>peek()</code> / <code>poll()</code>. Some harder problems also remove “stale” values that are no longer valid — then people use extra tricks (lazy deletion, another structure). You’ll see those in specific problems; you don’t need them on day one.</p>
+        </div>
+
+        <h3 class="notes-subh">3) Want the <em>largest</em> on top, but only know min-heap?</h3>
+        <div class="prose">
+          <p>Java’s <code>PriorityQueue</code> (default) is a <strong>min-heap</strong>: smallest at the top. Two common options:</p>
+          <ul>
+            <li>
+              <strong>Better (usually):</strong> tell the heap to use reverse order, e.g.
+              <code>new PriorityQueue&lt;&gt;(Collections.reverseOrder())</code> for integers — then the
+              <strong>largest</strong> is on top. No math trick.
+            </li>
+            <li>
+              <strong>Trick some people use:</strong> store <code>-x</code> instead of <code>x</code>.
+              Example: numbers <code>5, 10, 3</code>. Store <code>-5, -10, -3</code>. The smallest stored
+              value is <code>-10</code>, which corresponds to the real maximum <code>10</code>. This is
+              easy to mess up, so prefer <code>reverseOrder</code> or a comparator when you can.
+            </li>
+            <li>
+              <strong>“Watch overflow”:</strong> if <code>x</code> is very large, <code>-x</code> can overflow
+              a 32-bit <code>int</code>. Use <code>long</code> or avoid negation and use a comparator instead.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Problems (this day)</h2>
+        <ul class="prose" style="list-style: none; padding: 0; margin: 0">
+          <li style="margin-bottom: 0.35rem"><a href="../problems/dsa4-day64/connect-ropes.html">Q1. Connect ropes</a> — optimal binary merge</li>
+          <li style="margin-bottom: 0.35rem"><a href="../problems/dsa4-day64/build-heap.html">Q2. Build a heap</a> — Floyd heapify</li>
+          <li style="margin-bottom: 0.35rem"><a href="../problems/dsa4-day64/minimum-cost-merge-k2.html">Q3. Minimum cost merge (k = 2)</a> — same as Q1</li>
+          <li style="margin-bottom: 0.35rem"><a href="../problems/dsa4-day64/heap-queries.html">Q4. Heap queries</a> — <code>offer</code> / <code>poll</code> simulation</li>
+          <li style="margin-bottom: 0.35rem"><a href="../problems/dsa4-day64/minimum-largest-element.html">Q5. Minimum largest element</a> — binary search + feasibility</li>
+          <li style="margin-bottom: 0.35rem"><a href="../problems/dsa4-day64/misha-and-candies.html">Q6. Misha and Candies</a> — two smallest each step</li>
+          <li style="margin-bottom: 0.35rem"><a href="../problems/dsa4-day64/maximum-array-sum-b-negations.html">Q7. Maximum array sum after B negations</a> — greedy + parity</li>
+        </ul>
+      </section>
+    </div>
+  </body>
+</html>

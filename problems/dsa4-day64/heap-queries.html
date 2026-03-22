@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Heap queries — DSA 4 Day 64</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q4. Heap queries</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 64</span>
+          <span class="tag">Heaps: Introduction</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(n log n)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(n)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li><strong>Simulate</strong> a min-<span class="rev-hl">PriorityQueue</span>: insert vs extract-min.</li>
+          <li><strong><code>P = 2</code>:</strong> <code>add(q)</code> · <strong><code>P = 1</code>:</strong> empty → <code>-1</code>, else <code>poll()</code>.</li>
+          <li><strong>Output:</strong> only lines for extract ops — collect then copy to <code>int[]</code>.</li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem</h2>
+        <div class="prose">
+          <p>
+            Start with an <strong>empty</strong> min heap. You are given <code>N</code> queries in a
+            2D array <code>A</code>. For each row, <code>P = A[i][0]</code> and
+            <code>Q = A[i][1]</code>:
+          </p>
+          <ul>
+            <li>
+              <code>P = 1</code>, <code>Q = −1</code>: <strong>extract min</strong> — remove and
+              return the smallest element. If the heap is empty, the answer for this operation is
+              <strong>−1</strong>.
+            </li>
+            <li>
+              <code>P = 2</code>, <code>1 ≤ Q ≤ 10<sup>9</sup></code>: <strong>insert</strong>
+              <code>Q</code> into the heap.
+            </li>
+          </ul>
+          <p>
+            Return an integer array with one value for <strong>each extract-min</strong> query only,
+            in order (inserts do not produce output elements).
+          </p>
+          <p>
+            <strong>Constraints:</strong>             <code>1 ≤ N ≤ 10<sup>5</sup></code>,
+            <code>A[i][0] ∈ {1, 2}</code>, and <code>A[i][1]</code> is either <code>−1</code> (with
+            <code>P = 1</code>) or in <code>[1, 10<sup>9</sup>]</code> (with <code>P = 2</code>).
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input &amp; output)</h2>
+        <p class="examples-lead">
+          Each row is <code>[type, value]</code>: <code>2</code> = insert <code>value</code>,
+          <code>1</code> with <code>−1</code> = extract min. <strong>Output</strong> only lists answers
+          for extract-min operations, in order.
+        </p>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [ [2, 5], [2, 1], [1, -1], [1, -1] ]
+(insert 5, insert 1, extract min, extract min)</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>[1, 5]</code></pre>
+          </div>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [[1, -1]]   // extract from empty heap</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>[-1]</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p>
+            This is a direct simulation of a min priority queue. In Java,
+            <code>PriorityQueue&lt;Integer&gt;</code> is a min-heap by default. For
+            <code>P = 2</code>, call <code>add(q)</code>; for <code>P = 1</code>, if the heap is
+            empty append <code>−1</code>, else append <code>poll()</code> (removes the minimum).
+          </p>
+          <p>
+            Collect answers only when <code>P = 1</code>, then convert the list to <code>int[]</code>
+            for the return value.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Sorted list on each extract</h3>
+              <span class="badge badge--tc">TC O(n²) worst · SC O(n)</span>
+            </div>
+            <p class="detail">
+              Keep values in an <code>ArrayList</code> and sort before each extract — too slow for
+              <code>N = 10<sup>5</sup></code>.
+            </p>
+          </article>
+
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Manual array + heapify</h3>
+              <span class="badge badge--tc">TC O(n log n) · SC O(n)</span>
+            </div>
+            <p class="detail">
+              Same asymptotics as a library heap; more code and error-prone unless required.
+            </p>
+          </article>
+
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title"><code>PriorityQueue</code> (min-heap)</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(n log n) · SC O(n)</span>
+            </div>
+            <p class="detail">
+              Each insert / extract-min is <code>O(log m)</code> for heap size <code>m</code>; over
+              <code>N</code> queries, <code>O(N log N)</code> total time and <code>O(N)</code> space
+              for the heap plus answers.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>import java.util.ArrayList;
+import java.util.PriorityQueue;
+
+public class Solution {
+    public int[] solve(int[][] A) {
+        PriorityQueue&lt;Integer&gt; minHeap = new PriorityQueue&lt;&gt;();
+        ArrayList&lt;Integer&gt; ans = new ArrayList&lt;&gt;();
+
+        for (int[] query : A) {
+            int p = query[0];
+            int q = query[1];
+
+            if (p == 1) {
+                <span class="cmt">// Extract min — problem asks for -1 if heap empty</span>
+                if (minHeap.isEmpty()) {
+                    ans.add(-1);
+                } else {
+                    ans.add(minHeap.poll());
+                }
+            } else if (p == 2) {
+                <span class="cmt">// Insert</span>
+                minHeap.add(q);
+            }
+        }
+
+        int[] ans2 = new int[ans.size()];
+        for (int i = 0; i &lt; ans.size(); i++) {
+            ans2[i] = ans.get(i);
+        }
+        return ans2;
+    }
+}</code></pre>
+        <p class="prose" style="margin-top: 1rem">
+          You can also use <code>ans.stream().mapToInt(i -&gt; i).toArray()</code> if you prefer streams;
+          the loop avoids boxing overhead when converting.
+        </p>
+      </section>
+
+      <section class="section">
+        <h2>Dry run — Example 1</h2>
+        <p class="prose" style="margin-bottom: 1rem">
+          <code>A = [[1, -1], [2, 2], [2, 1], [1, -1]]</code>
+        </p>
+        <div class="dryrun-table-wrap">
+          <table class="dryrun">
+            <thead>
+              <tr>
+                <th>Query</th>
+                <th>Action</th>
+                <th>Heap (min at concept)</th>
+                <th>Output appended</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>[1, -1]</td>
+                <td>extract min</td>
+                <td>empty</td>
+                <td>−1</td>
+              </tr>
+              <tr>
+                <td>[2, 2]</td>
+                <td>insert 2</td>
+                <td>{2}</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td>[2, 1]</td>
+                <td>insert 1</td>
+                <td>{1, 2}</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td>[1, -1]</td>
+                <td>extract min</td>
+                <td>{2} after poll</td>
+                <td>1</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="prose"><strong>Result:</strong> <code>[-1, 1]</code>.</p>
+      </section>
+
+      <section class="section">
+        <h2>Dry run — Example 2</h2>
+        <p class="prose" style="margin-bottom: 1rem">
+          <code>A = [[2, 5], [2, 3], [2, 1], [1, -1], [1, -1]]</code>
+        </p>
+        <div class="dryrun-table-wrap">
+          <table class="dryrun">
+            <thead>
+              <tr>
+                <th>Step</th>
+                <th>Heap contents (multiset)</th>
+                <th>Extract output</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>After inserts 5, 3, 1</td>
+                <td>1, 3, 5</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td>1st extract</td>
+                <td>3, 5</td>
+                <td>1</td>
+              </tr>
+              <tr>
+                <td>2nd extract</td>
+                <td>5</td>
+                <td>3</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="prose"><strong>Result:</strong> <code>[1, 3]</code>.</p>
+      </section>
+
+      <section class="section">
+        <h2>Edge cases</h2>
+        <div class="prose">
+          <ul>
+            <li>Many consecutive <code>P = 1</code> on an empty heap → multiple <code>−1</code>s.</li>
+            <li>Only inserts, no extracts → return an empty <code>int[]</code> (length 0).</li>
+            <li>Equal values: <code>PriorityQueue</code> order among ties is not specified; all are
+              valid for “extract min”.</li>
+          </ul>
+        </div>
+      </section>
+
+      <p class="footer-note">
+        Builds on <a href="build-heap.html">Q2. Build a heap</a> (array heapify) — here the API is
+        insert / extract-min on a dynamic heap.
+      </p>
+    </div>
+  </body>
+</html>

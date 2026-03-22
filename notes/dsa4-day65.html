@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Day 65 Notes — Heap sort &amp; greedy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>DSA 4 — Day 65 revision notes</h1>
+        <div class="hero-meta">
+          <span class="tag">Topic</span>
+          <span class="tag">Heap sort &amp; greedy</span>
+        </div>
+      </header>
+
+      <p class="prose" style="margin-bottom: 1.5rem">
+        <a href="java-priority-queue-reference.html">Java PriorityQueue reference (offer, poll, peek, …)</a>
+      </p>
+
+      <section class="section" id="patterns-beginner">
+        <h2>Big ideas on this day (explained simply)</h2>
+
+        <div class="rev-note" style="margin-bottom: 1.25rem">
+          <p style="margin: 0">
+            This day mixes <strong>greedy</strong> (make the best local choice at each step) with
+            <strong>heaps</strong> when you need “the next best” many times. You already know
+            <code>offer</code> / <code>poll</code> from Day 64 —
+            <a href="java-priority-queue-reference.html">reference here</a>.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">1) Maximum number of non-overlapping jobs (intervals)</h3>
+        <div class="prose">
+          <p><strong>Story:</strong> Each job runs from time <code>start</code> to <code>end</code>. You can do only one job at a time. You want as many jobs as possible.</p>
+          <p><strong>Rule that works:</strong> Sort all jobs by <strong>finish time</strong> (earliest-ending first). Scan in that order. Keep a job if it starts <strong>after or when</strong> the last chosen job ends; otherwise skip it.</p>
+          <p><strong>Why it feels right:</strong> Picking the job that <strong>ends soonest</strong> leaves the most empty time on the right for more jobs later. (Formal proofs exist; for practice, remember: <strong>sort by end, greedy take</strong>.)</p>
+        </div>
+
+        <h3 class="notes-subh">2) Running median (two heaps)</h3>
+        <div class="prose">
+          <p><strong>Story:</strong> Numbers arrive one by one. After each new number, you need the <strong>median</strong> of everything seen so far.</p>
+          <p><strong>Picture:</strong> Split numbers into a “small half” and a “big half.”</p>
+          <ul>
+            <li>One heap stores the <strong>smaller</strong> numbers — use a <strong>max-heap</strong> so the largest of the small half is easy to find.</li>
+            <li>One heap stores the <strong>larger</strong> numbers — use a <strong>min-heap</strong> so the smallest of the big half is easy to find.</li>
+          </ul>
+          <p>After each insert, keep the two heaps <strong>balanced</strong> (sizes differ by at most one). The median sits between the tops of the two heaps (exact rule depends on odd/even count — follow your problem statement).</p>
+        </div>
+
+        <h3 class="notes-subh">3) Mice and holes on a line</h3>
+        <div class="prose">
+          <p><strong>Story:</strong> Mice and holes sit on a number line. Each hole fits one mouse. You want to <strong>minimize the worst travel time</strong> (the mouse that arrives last).</p>
+          <p><strong>Rule:</strong> Sort mouse positions. Sort hole positions. Match the <strong>leftmost mouse</strong> to the <strong>leftmost hole</strong>, second mouse to second hole, and so on. No crossing assignments.</p>
+          <p><strong>Why:</strong> If two assignments “cross,” swapping them never makes the maximum distance worse — so sorted matching is optimal.</p>
+        </div>
+
+        <h3 class="notes-subh">4) Meeting rooms II (minimum rooms for overlapping meetings)</h3>
+        <div class="prose">
+          <p><strong>Story:</strong> Meetings have start and end times. How many rooms do you need so no two meetings in the same room overlap?</p>
+          <p><strong>How to think:</strong> Sort meetings by <strong>start time</strong>. Walk through them in time order. Imagine each room is “free again” at some <strong>end time</strong>. A min-heap stores those end times (earliest free room on top).</p>
+          <p>For the next meeting: if the <strong>earliest free room</strong> is free before this meeting starts, reuse that room (pop old end, push new end). Otherwise open a new room. The heap size at the end is the answer.</p>
+        </div>
+
+        <h3 class="notes-subh">5) Task scheduler with cooldown</h3>
+        <div class="prose">
+          <p><strong>Story:</strong> Tasks are letters; same task needs <code>n</code> idle slots between repeats. You want the <strong>shortest total time</strong> (tasks + idle).</p>
+          <p><strong>Two common approaches:</strong> (1) Count how many of each task; use a math formula involving the most frequent task. (2) Simulate time with a heap (what runs next) and a queue for cooldown — same idea, more code.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Patterns &amp; code tips (short)</h2>
+        <div class="prose">
+          <ul>
+            <li>
+              <strong>Intervals as <code>int[2]</code> or pairs:</strong> sort by end with
+              <code>Comparator.comparingInt(a -&gt; a[1])</code> for the “finish maximum jobs” greedy.
+            </li>
+            <li>
+              <strong>Heap for “next freeing time”</strong> — meeting rooms; heap for “next smallest list head” — merge K lists (also on Day 66).
+            </li>
+            <li>
+              <strong>Greedy without proof:</strong> on contests, try the rule that matches the story (earliest end, sort and match, etc.). Proof techniques come later.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Problems (this day)</h2>
+        <ul class="prose" style="list-style: none; padding: 0; margin: 0">
+          <li style="margin-bottom: 0.35rem"><a href="../problems/dsa4-day65/running-median.html">Q1. Running median</a> — two heaps</li>
+          <li style="margin-bottom: 0.35rem"><a href="../problems/dsa4-day65/finish-maximum-jobs.html">Q2. Finish maximum jobs</a> — interval greedy</li>
+          <li style="margin-bottom: 0.35rem"><a href="../problems/dsa4-day65/seats.html">Q3. Seats</a> — L1 / median of positions</li>
+          <li style="margin-bottom: 0.35rem"><a href="../problems/dsa4-day65/assign-mice-to-holes.html">Q4. Assign mice to holes</a> — sort + match</li>
+          <li style="margin-bottom: 0.35rem"><a href="../problems/dsa4-day65/ways-to-form-max-heap.html">Q5. Ways to form max heap</a> — combinatorics + recursion</li>
+          <li style="margin-bottom: 0.35rem"><a href="../problems/dsa4-day65/another-coin-problem.html">Q6. Another coin problem</a> — base-5 digits</li>
+        </ul>
+      </section>
+    </div>
+  </body>
+</html>

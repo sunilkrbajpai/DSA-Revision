@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ath largest element — DSA 4 Day 66</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q3. Ath largest element</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 66</span>
+          <span class="tag">Additional on heaps &amp; greedy</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(N log A)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(A)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            For prefix <code>B[0..i]</code>, need the <span class="rev-hl">A-th largest</span> value
+            (or <code>-1</code> if <code>i + 1 &lt; A</code>).
+          </li>
+          <li>
+            Maintain a <strong>min-heap</strong> of size at most <code>A</code> holding the
+            <code>A</code> largest values seen → <span class="rev-hl">peek = A-th largest</span>.
+          </li>
+          <li>
+            After each insert, if <code>size &gt; A</code>, <code>poll()</code> (drop the smallest among
+            the heap = the (A+1)-th largest overall).
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem</h2>
+        <div class="prose">
+          <p>
+            Given integer <code>A</code> and array <code>B</code> of length <code>N</code>, for each
+            <code>i</code> from <code>1</code> to <code>N</code> (1-based), let
+            <code>C[i−1]</code> be the <strong>A-th largest</strong> value in the subarray
+            <code>B[0..i−1]</code> (first <code>i</code> elements). If <code>i &lt; A</code>, output
+            <code>−1</code> at that position.
+          </p>
+          <p>
+            <strong>Constraints:</strong> <code>1 ≤ N ≤ 10<sup>5</sup></code>,
+            <code>1 ≤ A ≤ N</code>, <code>1 ≤ B[i] ≤ INT_MAX</code>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input &amp; output)</h2>
+        <p class="examples-lead">
+          The judge calls your method with arguments in order: first <code>A</code>, then array
+          <code>B</code>. You <strong>return</strong> one integer array <code>C</code> of length
+          <code>N</code>.
+        </p>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = 4
+B = [1, 2, 3, 4, 5, 6]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>C = [-1, -1, -1, 1, 2, 3]</code></pre>
+          </div>
+          <p class="io-hint">
+            While <code>i &lt; 3</code> (0-based), the prefix has fewer than 4 numbers →
+            <code>−1</code>. Then the 4th largest in each prefix is <code>1, 2, 3</code>.
+          </p>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = 2
+B = [15, 20, 99, 1]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>C = [-1, 15, 20, 20]</code></pre>
+          </div>
+          <p class="io-hint">Need at least 2 elements before the 2nd largest exists; then answers follow the prefix.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p>
+            The A largest values in a multiset have a unique “cut-off”: the smallest among them is
+            exactly the A-th largest. A <strong>min-heap</strong> of capacity <code>A</code> storing
+            the current top-<code>A</code> values has <code>peek()</code> equal to that cut-off.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Sort prefix each step</h3>
+              <span class="badge badge--tc">TC O(N² log N) · SC O(N)</span>
+            </div>
+            <p class="detail">Too slow for <code>N = 10<sup>5</sup></code>.</p>
+          </article>
+
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Min-heap of size A</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(N log A) · SC O(A)</span>
+            </div>
+            <p class="detail">
+              One pass; heap holds the <code>A</code> largest elements seen so far.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>import java.util.PriorityQueue;
+
+public class Solution {
+    public int[] solve(int A, int[] B) {
+        int n = B.length;
+        int[] C = new int[n];
+        PriorityQueue&lt;Integer&gt; pq = new PriorityQueue&lt;&gt;();
+
+        for (int i = 0; i &lt; n; i++) {
+            pq.offer(B[i]);
+            if (pq.size() &gt; A) {
+                pq.poll();
+            }
+            if (i + 1 &lt; A) {
+                C[i] = -1;
+            } else {
+                C[i] = pq.peek();
+            }
+        }
+        return C;
+    }
+}</code></pre>
+        <p class="prose" style="margin-top: 1rem">
+          <span class="cmt">Min-heap</span> keeps the <code>A</code> largest values; the smallest in
+          that set is the A-th largest. If values can overflow <code>int</code> when comparing, use
+          <code>long</code> in the PQ (rare for this constraint).
+        </p>
+      </section>
+
+      <p class="footer-note">
+        Same “fixed-size heap for order statistics” idea as
+        <a href="../dsa4-day65/running-median.html">Day 65 · Q1. Running median</a> (two heaps for
+        median; here one min-heap for A-th largest).
+      </p>
+    </div>
+  </body>
+</html>

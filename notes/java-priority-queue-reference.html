@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Java PriorityQueue &amp; heap patterns — Reference</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Java <code>PriorityQueue</code> — quick reference</h1>
+        <div class="hero-meta">
+          <span class="tag">Reference</span>
+          <span class="tag">DSA 4 · Heaps</span>
+        </div>
+      </header>
+
+      <aside class="takeaway" aria-label="One-line summary">
+        <p class="takeaway-title">Remember</p>
+        <ul>
+          <li>
+            Default <code>PriorityQueue</code> in Java is a <strong>min-heap</strong> (smallest at the
+            top).
+          </li>
+          <li>
+            Prefer <code>offer</code> / <code>poll</code> / <code>peek</code> — they don’t throw for
+            empty heap (see table below).
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>API: insert / remove / inspect</h2>
+        <div class="prose">
+          <p>
+            <code>PriorityQueue</code> implements <code>Queue&lt;E&gt;</code>. Two families of methods:
+            <strong>safe</strong> (return <code>null</code> / <code>false</code>) vs
+            <strong>throwing</strong> (from <code>Queue</code> / <code>Collection</code>).
+          </p>
+        </div>
+        <div class="dryrun-table-wrap" style="margin-top: 1rem">
+          <table class="dryrun">
+            <thead>
+              <tr>
+                <th>Operation</th>
+                <th>Safe (preferred)</th>
+                <th>Throwing</th>
+                <th>Empty heap</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Insert</td>
+                <td><code>offer(e)</code> → boolean</td>
+                <td><code>add(e)</code></td>
+                <td>Both work</td>
+              </tr>
+              <tr>
+                <td>Remove min</td>
+                <td><code>poll()</code> → E or null</td>
+                <td><code>remove()</code></td>
+                <td><code>poll</code> → null; <code>remove</code> throws</td>
+              </tr>
+              <tr>
+                <td>Peek min</td>
+                <td><code>peek()</code> → E or null</td>
+                <td><code>element()</code></td>
+                <td><code>peek</code> → null; <code>element</code> throws</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="prose" style="margin-top: 1rem">
+          <strong>Size:</strong> <code>isEmpty()</code>, <code>size()</code>.<br />
+          <strong>Clear:</strong> <code>clear()</code>.<br />
+          <strong>Constructor:</strong> <code>new PriorityQueue&lt;&gt;()</code> — min-heap by natural
+          order; <code>new PriorityQueue&lt;&gt;(Collections.reverseOrder())</code> — max-heap for
+          <code>Integer</code> / <code>Comparable</code> types.
+        </p>
+      </section>
+
+      <section class="section">
+        <h2>Comparators (custom order)</h2>
+        <pre class="code-tight"><code>// Min-heap by first coordinate, then second
+PriorityQueue&lt;int[]&gt; pq = new PriorityQueue&lt;&gt;(
+    Comparator.comparingInt((int[] a) -&gt; a[0]).thenComparingInt(a -&gt; a[1])
+);
+
+// Max-heap by value (for int[])
+PriorityQueue&lt;int[]&gt; maxPq = new PriorityQueue&lt;&gt;(
+    (a, b) -&gt; Integer.compare(b[0], a[0])
+);
+
+// Lexicographic for ListNode by val (tie-break index if needed)
+PriorityQueue&lt;ListNode&gt; pq = new PriorityQueue&lt;&gt;(Comparator.comparingInt(n -&gt; n.val));</code></pre>
+      </section>
+
+      <section class="section">
+        <h2>Common patterns (problem → idea)</h2>
+        <p class="prose" style="margin-top: 0">
+          Beginner-friendly write-ups:
+          <a href="dsa4-day64.html#patterns-beginner">Day 64</a> (two smallest, min vs max),
+          <a href="dsa4-day65.html#patterns-beginner">Day 65</a> (intervals, two heaps median, meeting rooms),
+          <a href="dsa4-day66.html#patterns-beginner">Day 66</a> (streaming top-K, merge K, deadlines, matrix),
+          <a href="dsa4-day67.html#patterns-beginner">Day 67</a> (interview mix — e.g. hashing).
+        </p>
+        <div class="prose">
+          <ul>
+            <li>
+              <strong>K largest in a stream / prefix</strong> — min-heap of size
+              <code>K</code> storing the <code>K</code> largest values;
+              <code>peek()</code> = K-th largest.
+            </li>
+            <li>
+              <strong>K smallest / “best K” by a metric</strong> — often max-heap of size
+              <code>K</code>, or min-heap with negated keys.
+            </li>
+            <li>
+              <strong>Merge K sorted lists / arrays</strong> — min-heap of size <code>K</code> over
+              current heads; each <code>poll</code> then <code>offer</code> next from same list.
+            </li>
+            <li>
+              <strong>Median in stream</strong> — two heaps: max-heap for lower half, min-heap for
+              upper half; rebalance so sizes differ by at most 1.
+            </li>
+            <li>
+              <strong>Interval / deadline greedy</strong> — sort events; often min-heap of “active”
+              end times or profits (meeting rooms, scheduling).
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Complexity cheatsheet</h2>
+        <p class="prose">
+          <code>offer</code>, <code>poll</code>, <code>peek</code> — <strong>O(log N)</strong> where
+          <code>N</code> = heap size. <code>size</code>, <code>isEmpty</code> — <strong>O(1)</strong>.
+        </p>
+      </section>
+
+      <p class="footer-note">
+        Per-day revision (simple explanations):
+        <a href="dsa4-day64.html#patterns-beginner">Day 64</a> ·
+        <a href="dsa4-day65.html#patterns-beginner">Day 65</a> ·
+        <a href="dsa4-day66.html#patterns-beginner">Day 66</a> ·
+        <a href="dsa4-day67.html#patterns-beginner">Day 67</a>
+      </p>
+    </div>
+  </body>
+</html>

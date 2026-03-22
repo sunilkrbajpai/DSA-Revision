@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Minimum cost merge (k = 2) — DSA 4 Day 64</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q3. Minimum cost to merge (k = 2)</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 64</span>
+          <span class="tag">Heaps: Introduction</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(n log n)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(n)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li><strong>Same as connect ropes:</strong> repeatedly merge <span class="rev-hl">two smallest</span> piles.</li>
+          <li><strong>Cost model:</strong> pay <code>a + b</code> each merge; push merged sum back.</li>
+          <li><strong>≠ LC 1049:</strong> “consecutive” piles need DP — this variant is <span class="rev-hl">global greedy</span>.</li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem (greedy variant)</h2>
+        <div class="prose">
+          <p>
+            You have <code>n</code> piles of stones with positive sizes given in an array. In one
+            move you choose <strong>any two</strong> piles, merge them into one pile whose size is
+            the sum of the two, and pay a cost equal to that sum. After each merge, pile sizes
+            change: you always have one fewer pile than before. Repeat until exactly one pile
+            remains.
+          </p>
+          <p>
+            Find the <strong>minimum total cost</strong> to finish with a single pile. Each step
+            merges exactly <code>k = 2</code> piles (two smallest available pieces in the optimal
+            strategy), and sizes are <strong>variable</strong> after each merge.
+          </p>
+          <p>
+            This is the same optimization problem as
+            <a href="connect-ropes.html">Q1. Connect ropes</a> — only the story (ropes vs stones)
+            differs.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input &amp; output)</h2>
+        <p class="examples-lead">
+          Same I/O pattern as <strong>Connect ropes</strong>: array of pile sizes → minimum total merge
+          cost (integer).
+        </p>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [5, 3, 8, 1, 2]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>33</code></pre>
+          </div>
+          <p class="io-hint">Repeatedly merge two smallest piles until one remains; sum merge costs.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Why “always pick the two smallest”?</h2>
+        <div class="prose">
+          <p>
+            Think of each original stone count as contributing to the total cost every time it
+            participates in a merge. If a large pile is merged early, its (large) sum gets added to
+            the running cost and that merged mass can be charged again in later merges. To keep the
+            total small, you want <strong>small piles merged first</strong> so their sums are not
+            repeatedly paid in later steps.
+          </p>
+          <p>
+            The globally optimal rule is <strong>greedy</strong>: at every step, merge the two
+            <strong>smallest</strong> current pile sizes. A min-heap gives you those two in
+            <code>O(log n)</code> time per merge.
+          </p>
+          <p>
+            This structure is often described in courses as the same idea as an optimal binary merge
+            tree / Huffman coding — repeated minimum extraction.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Not the same as “consecutive” merge stones (LeetCode 1049)</h2>
+        <div class="prose">
+          <p>
+            Some problems called “minimum cost to merge stones” require merging
+            <strong>k consecutive</strong> piles in a fixed row (only adjacent segments). That
+            constraint changes the problem: greedy “two smallest globally” is <strong>not</strong>
+            valid there; people usually solve it with <strong>interval DP</strong> and prefix sums.
+          </p>
+          <p>
+            <strong>This page</strong> is the variant where you may merge <strong>any two</strong>
+            piles each step — that matches <code>k = 2</code> merges per step with the
+            min-heap solution below.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Brute force — try merge orders</h3>
+              <span class="badge badge--tc">TC exponential · SC O(n)</span>
+            </div>
+            <p class="detail">
+              Enumerating which pair to merge at each level is factorial/exponential. Only useful
+              for tiny <code>n</code>.
+            </p>
+          </article>
+
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Repeated scan for two minimums</h3>
+              <span class="badge badge--tc">TC O(n²) · SC O(1)</span>
+            </div>
+            <p class="detail">
+              Correct greedy, but each of <code>n − 1</code> rounds scans the array for the two
+              smallest — too slow for large <code>n</code>.
+            </p>
+          </article>
+
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Min-heap (priority queue)</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(n log n) · SC O(n)</span>
+            </div>
+            <p class="detail">
+              Push all sizes, then while size &gt; 1: pop two smallest, add their sum to the answer,
+              push the sum back. <code>n − 1</code> merges × heap ops →
+              <code>O(n log n)</code> time, <code>O(n)</code> space.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>import java.util.PriorityQueue;
+
+<span class="cmt">/* Same core idea as Q1 Connect ropes — any two piles per merge. */</span>
+public class Solution {
+    public int minCostMergeAll(int[] piles) {
+        if (piles == null || piles.length &lt;= 1) {
+            return 0;
+        }
+
+        PriorityQueue&lt;Integer&gt; minHeap = new PriorityQueue&lt;&gt;();
+        for (int p : piles) {
+            minHeap.add(p);
+        }
+
+        int totalCost = 0;
+        while (minHeap.size() &gt; 1) {
+            int a = minHeap.poll();
+            int b = minHeap.poll();
+            int mergeCost = a + b;
+            totalCost += mergeCost;
+            <span class="cmt">// New pile goes back — may merge again later</span>
+            minHeap.add(mergeCost);
+        }
+        return totalCost;
+    }
+}</code></pre>
+        <p class="prose" style="margin-top: 1rem">
+          If your platform uses <code>int[] ropes</code> and method name <code>solve</code>, use the
+          same body as in <a href="connect-ropes.html">Connect ropes</a> — only names differ.
+        </p>
+      </section>
+
+      <section class="section">
+        <h2>Mini dry run</h2>
+        <p class="prose" style="margin-bottom: 1rem">
+          <code>piles = [1, 2, 3, 4, 5]</code> (same numbers as the rope example).
+        </p>
+        <div class="dryrun-table-wrap">
+          <table class="dryrun">
+            <thead>
+              <tr>
+                <th>Round</th>
+                <th>Take</th>
+                <th>Cost</th>
+                <th>Running total</th>
+                <th>Remaining multiset (sorted)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td>1 + 2</td>
+                <td>3</td>
+                <td>3</td>
+                <td>3, 3, 4, 5</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td>3 + 3</td>
+                <td>6</td>
+                <td>9</td>
+                <td>4, 5, 6</td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td>4 + 5</td>
+                <td>9</td>
+                <td>18</td>
+                <td>6, 9</td>
+              </tr>
+              <tr>
+                <td>4</td>
+                <td>6 + 9</td>
+                <td>15</td>
+                <td>33</td>
+                <td>15</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="prose"><strong>Answer:</strong> <code>33</code>.</p>
+      </section>
+
+      <p class="footer-note">
+        Pair with <a href="connect-ropes.html">Q1. Connect ropes</a> for revision — one codebase,
+        two problem statements.
+      </p>
+    </div>
+  </body>
+</html>

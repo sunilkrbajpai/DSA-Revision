@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Connect Ropes — DSA 4 Day 64</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q1. Connect ropes</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 64</span>
+          <span class="tag">Heaps: Introduction</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(n log n)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(n)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            <strong>Greedy:</strong> every step merge the
+            <span class="rev-hl">two smallest</span> ropes (Huffman / optimal merge idea).
+          </li>
+          <li>
+            <strong>Data structure:</strong>
+            <span class="rev-hl">Min-heap</span> — <code>poll()</code> twice, <code>add(a+b)</code>.
+          </li>
+          <li><strong>Count:</strong> <code>n − 1</code> merges; total cost = sum of those merge costs.</li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem</h2>
+        <div class="prose">
+          <p>
+            You are given an array <code>A</code> of positive integers: lengths of ropes. In one
+            operation you pick <strong>two</strong> ropes, connect them, and pay cost equal to the
+            <strong>sum</strong> of their lengths. The new rope has length equal to that sum. Repeat
+            until only one rope remains.
+          </p>
+          <p>
+            Return the <strong>minimum total cost</strong> to end with a single rope.
+          </p>
+          <p>
+            <strong>Constraints:</strong> <code>1 ≤ |A| ≤ 10<sup>5</sup></code>,
+            <code>1 ≤ A[i] ≤ 1000</code>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input &amp; output)</h2>
+        <p class="examples-lead">
+          <strong>Input:</strong> array of rope lengths. <strong>Output:</strong> one integer — minimum
+          total cost to connect all ropes into one.
+        </p>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [1, 2, 3, 4, 5]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>33</code></pre>
+          </div>
+          <p class="io-hint">Always merge the two smallest current lengths; add each merge cost to the answer.</p>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [4, 3, 2, 6]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>29</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p>
+            Each original length contributes to the total cost every time it participates in a merge.
+            Longer ropes should participate in <strong>fewer</strong> merges if possible, and shorter
+            ones should be merged early so their sum is not added to the bill again and again.
+          </p>
+          <p>
+            The optimal strategy is <strong>greedy</strong>: at every step, connect the
+            <span class="rev-hl">two smallest</span> ropes currently available (among all pieces in the
+            “pool”). This is the same idea as Huffman coding / optimal merge trees: repeatedly
+            combining the smallest minimizes the weighted sum of depths.
+          </p>
+          <p>
+            To always get the two smallest efficiently, keep all current rope lengths in a
+            <strong>min-heap</strong> (Java: <code>PriorityQueue</code> with natural ordering). Pop
+            twice, add the merge cost to the answer, push the new length back, until one element
+            remains.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Repeated linear scan</h3>
+              <span class="badge badge--tc">TC O(n²) · SC O(1)</span>
+            </div>
+            <p class="detail">
+              Store lengths in an array. Each merge: scan to find the two smallest indices, merge
+              them, mark or compact. Roughly <code>n</code> merges, each scan <code>O(n)</code> →
+              <code>O(n²)</code>. Correct but too slow for <code>n = 10<sup>5</sup></code>.
+            </p>
+          </article>
+
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Sort each round</h3>
+              <span class="badge badge--tc">TC O(n² log n) · SC O(n)</span>
+            </div>
+            <p class="detail">
+              After each merge, re-sort the multiset of lengths and take the two smallest. Still
+              wasteful compared to a heap because you only need the global minimum twice per step.
+            </p>
+          </article>
+
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Min-heap (priority queue)</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(n log n) · SC O(n)</span>
+            </div>
+            <p class="detail">
+              Insert all lengths into a min-heap. While size &gt; 1: pop <code>a</code>,
+              <code>b</code>; add <code>a + b</code> to total cost; push <code>a + b</code>. Each of
+              the <code>n − 1</code> merges does a constant number of heap ops in
+              <code>O(log n)</code> time → <code>O(n log n)</code> total time and
+              <code>O(n)</code> space for the heap.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>import java.util.PriorityQueue;
+
+public class Solution {
+    public int solve(int[] ropes) {
+        <span class="cmt">// 0 or 1 rope → nothing to connect</span>
+        if (ropes == null || ropes.length &lt;= 1) {
+            return 0;
+        }
+
+        <span class="cmt">// Default PriorityQueue in Java is a min-heap</span>
+        PriorityQueue&lt;Integer&gt; minHeap = new PriorityQueue&lt;&gt;();
+        for (int rope : ropes) {
+            minHeap.add(rope);
+        }
+
+        int totalCost = 0;
+        <span class="cmt">// Stop when one rope remains → (n - 1) merges</span>
+        while (minHeap.size() &gt; 1) {
+            int rope1 = minHeap.poll();
+            int rope2 = minHeap.poll();
+            int currentCost = rope1 + rope2;
+            totalCost += currentCost;
+            minHeap.add(currentCost);
+        }
+        return totalCost;
+    }
+}</code></pre>
+      </section>
+
+      <section class="section">
+        <h2>Dry run — Example 1</h2>
+        <p class="prose" style="margin-bottom: 1rem">
+          <code>A = [1, 2, 3, 4, 5]</code>. Min-heap always exposes the two smallest lengths at the
+          top. After each merge, the new rope is pushed back. multiset of remaining lengths is shown
+          in sorted order for readability (heap order may differ).
+        </p>
+        <div class="dryrun-table-wrap">
+          <table class="dryrun">
+            <thead>
+              <tr>
+                <th>Step</th>
+                <th>Pop</th>
+                <th>Merge cost</th>
+                <th>Total cost so far</th>
+                <th>Remaining lengths (conceptually)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td>1, 2</td>
+                <td>3</td>
+                <td>3</td>
+                <td>3, 3, 4, 5</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td>3, 3</td>
+                <td>6</td>
+                <td>9</td>
+                <td>4, 5, 6</td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td>4, 5</td>
+                <td>9</td>
+                <td>18</td>
+                <td>6, 9</td>
+              </tr>
+              <tr>
+                <td>4</td>
+                <td>6, 9</td>
+                <td>15</td>
+                <td>33</td>
+                <td>15 (done)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="prose">
+          <strong>Check:</strong> <code>3 + 6 + 9 + 15 = 33</code>.
+        </p>
+      </section>
+
+      <section class="section">
+        <h2>Dry run — Example 2</h2>
+        <p class="prose" style="margin-bottom: 1rem">
+          <code>A = [5, 17, 100, 11]</code>. First merge must use the two smallest:
+          <code>5</code> and <code>11</code> (not <code>5</code> and <code>17</code>).
+        </p>
+        <div class="dryrun-table-wrap">
+          <table class="dryrun">
+            <thead>
+              <tr>
+                <th>Step</th>
+                <th>Pop</th>
+                <th>Merge cost</th>
+                <th>Total cost so far</th>
+                <th>Remaining lengths</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td>5, 11</td>
+                <td>16</td>
+                <td>16</td>
+                <td>16, 17, 100</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td>16, 17</td>
+                <td>33</td>
+                <td>49</td>
+                <td>33, 100</td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td>33, 100</td>
+                <td>133</td>
+                <td>182</td>
+                <td>133 (done)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="prose">
+          <strong>Check:</strong> <code>16 + 33 + 133 = 182</code>.
+        </p>
+      </section>
+
+      <section class="section">
+        <h2>Edge cases</h2>
+        <div class="prose">
+          <ul>
+            <li><code>ropes.length == 0</code> or <code>1</code>: nothing to connect → cost
+              <code>0</code>.</li>
+            <li>All lengths equal: greedy on min-heap still picks any two each time; total is
+              well-defined.</li>
+            <li>Large <code>n</code>: heap solution fits time limits; <code>O(n²)</code> approaches
+              do not.</li>
+          </ul>
+        </div>
+      </section>
+
+      <p class="footer-note">
+        Same pattern as
+        <a href="minimum-cost-merge-k2.html">Q3. Minimum cost to merge (k = 2)</a>
+        (any two piles):
+        variable pile sizes, one merge of two smallest per step — see that page for the full write-up
+        and the same heap solution under a “stones” story.
+      </p>
+    </div>
+  </body>
+</html>
