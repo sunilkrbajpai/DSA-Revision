@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Buying candies — DSA 4 Day 70</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q6. Buying candies</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 70</span>
+          <span class="tag">Knapsack DP</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(N·D)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(D)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            Packet <code>i</code>: <code>A[i]</code> candies, each sweetness <code>B[i]</code> → total
+            sweetness per packet <span class="rev-hl">A[i] × B[i]</span>, cost <code>C[i]</code>
+            nibbles.
+          </li>
+          <li>
+            Buy only <strong>whole packets</strong>; each type can be taken <strong>unlimited</strong> times
+            (unbounded knapsack).
+          </li>
+          <li>
+            Budget <code>D</code> nibbles → maximize sweetness:
+            <code>dp[j] = max(dp[j], dp[j − C[i]] + A[i]·B[i])</code> for <code>j</code> from
+            <code>C[i]</code> up to <code>D</code> (forward loop per item).
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem</h2>
+        <div class="prose">
+          <p>
+            There are <code>N</code> kinds of candy packets. Packet <code>i</code> contains
+            <code>A[i]</code> candies, each with sweetness <code>B[i]</code>, and costs
+            <code>C[i]</code> nibbles. You may buy any number of <strong>complete</strong> packets of any
+            kind (no splitting a packet). You have <code>D</code> nibbles. Maximize the
+            <strong>total sweetness</strong> of all candies you buy.
+          </p>
+          <p>
+            <strong>Constraints:</strong> <code>1 ≤ N ≤ 700</code>, <code>1 ≤ A[i], B[i] ≤ 1000</code>,
+            <code>1 ≤ C[i], D ≤ 1000</code>.
+          </p>
+          <p>
+            <strong>Input:</strong> arrays <code>A</code>, <code>B</code>, <code>C</code>, integer
+            <code>D</code>. <strong>Output:</strong> integer — maximum sweetness.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input &amp; output)</h2>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [1, 2, 3]
+B = [2, 2, 10]
+C = [2, 3, 9]
+D = 8</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>10</code></pre>
+          </div>
+          <p class="io-hint">
+            e.g. one packet of type 0 (sweetness <code>1×2 = 2</code>, cost <code>2</code>) and two of type
+            1 (<code>2×(2×2) = 8</code> sweet, cost <code>6</code>) → total cost <code>8</code>, sweetness
+            <code>10</code>.
+          </p>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [2]
+B = [5]
+C = [10]
+D = 99</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>90</code></pre>
+          </div>
+          <p class="io-hint">Nine packets: <code>9 × (2 × 5) = 90</code> sweetness, cost <code>90</code>.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
+          <p>
+            Collapse each packet type to one “item”: <strong>weight</strong> = cost in nibbles,
+            <strong>value</strong> = total sweetness in that packet. Unlimited copies →
+            <strong>unbounded knapsack</strong> maximizing value under budget <code>D</code>. Process each item
+            type and update <code>dp[j]</code> for increasing <code>j</code> so the same type can be used
+            again within the same pass.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Try all multisets of packets</h3>
+              <span class="badge badge--tc">Explodes</span>
+            </div>
+            <p class="detail">DP over budget is the standard approach.</p>
+          </article>
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Unbounded knapsack (1D DP, forward)</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(N·D) · SC O(D)</span>
+            </div>
+            <p class="detail">Same skeleton as Q2 unbounded knapsack with derived value per packet.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>public class Solution {
+
+    public int solve(int[] A, int[] B, int[] C, int D) {
+        if (A == null || A.length == 0 || D &lt;= 0) {
+            return 0;
+        }
+
+        int n = A.length;
+        int[] dp = new int[D + 1];
+
+        for (int i = 0; i &lt; n; i++) {
+            int sweet = A[i] * B[i];
+            int cost = C[i];
+            for (int j = cost; j &lt;= D; j++) {
+                <span class="cmt">// j increases → dp[j - cost] may already include packet i (unbounded)</span>
+                dp[j] = Math.max(dp[j], dp[j - cost] + sweet);
+            }
+        }
+        return dp[D];
+    }
+}</code></pre>
+      </section>
+    </div>
+  </body>
+</html>

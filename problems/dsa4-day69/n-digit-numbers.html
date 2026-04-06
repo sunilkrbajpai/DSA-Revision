@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>N digit numbers — DSA 4 Day 69</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q4. N digit numbers</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 69</span>
+          <span class="tag">DP: Grids &amp; BSTs</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(A · B · 10)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(B)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            Count <span class="rev-hl">A-digit</span> positive integers (no leading zero) whose
+            <strong>digit sum</strong> is exactly <code>B</code>, mod <code>10<sup>9</sup>+7</code>.
+          </li>
+          <li>
+            First digit: <code>1…9</code> only. Remaining <code>A − 1</code> digits:
+            <code>0…9</code>.
+          </li>
+          <li>
+            <code>dp[s]</code> = ways to reach partial digit-sum <code>s</code> after fixing some prefix;
+            extend by appending one digit <code>k</code> → shift <code>s → s + k</code> (backward loop:
+            <code>newDp[s] += dp[s − k]</code>).
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem</h2>
+        <div class="prose">
+          <p>
+            Count how many <strong>A-digit</strong> positive numbers have digits that sum to
+            <code>B</code>. Leading zeros are forbidden (the first digit is <code>1…9</code>; the
+            number <code>0</code> is not counted as an A-digit number here). Return the count modulo
+            <code>1_000_000_007</code>.
+          </p>
+          <p>
+            <strong>Constraints:</strong> <code>1 ≤ A ≤ 1000</code>, <code>1 ≤ B ≤ 10000</code>.
+          </p>
+          <p>
+            <strong>Input:</strong> integers <code>A</code>, <code>B</code>. <strong>Output:</strong> one
+            integer.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input &amp; output)</h2>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = 2
+B = 4</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>4</code></pre>
+          </div>
+          <p class="io-hint">Valid: <code>13, 22, 31, 40</code>.</p>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = 1
+B = 3</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>1</code></pre>
+          </div>
+          <p class="io-hint">Only <code>3</code>.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
+          <p>
+            Build the number left to right. After choosing the first digit, the problem becomes: add
+            <code>A − 1</code> more digits from <code>0…9</code> to reach total sum <code>B</code>. Track
+            how many ways to reach each achievable partial sum — a 1D DP over sums, updated once per extra
+            digit. The first digit is handled separately so we never place <code>0</code> in the most
+            significant position.             If <code>B &gt; 9A</code>, impossible. Smallest achievable sum is <code>1</code> (digit
+            <code>1</code> then zeros). The DP yields <code>0</code> when no valid composition exists.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Enumerate all A-digit numbers</h3>
+              <span class="badge badge--tc">TC O(10<sup>A</sup>)</span>
+            </div>
+            <p class="detail">Impossible for <code>A</code> up to 1000.</p>
+          </article>
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Digit DP on digit-sum</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(A · B · 10) · SC O(B)</span>
+            </div>
+            <p class="detail">
+              Rolling array over sums; inner loop over next digit. Can be tightened with prefix sums to
+              <code>O(A · B)</code> if needed.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>public class Solution {
+
+    public int solve(int A, int B) {
+        if (A == 0 || B == 0) {
+            return 0;
+        }
+
+        final long MOD = 1_000_000_007L;
+        long[] dp = new long[B + 1];
+
+        <span class="cmt">// One digit placed: first symbol 1..9, sum j = that digit</span>
+        for (int j = 1; j &lt;= 9 &amp;&amp; j &lt;= B; j++) {
+            dp[j] = 1;
+        }
+
+        <span class="cmt">// Add each of the remaining (A - 1) digits, each 0..9</span>
+        for (int pos = 2; pos &lt;= A; pos++) {
+            long[] next = new long[B + 1];
+            for (int sum = 1; sum &lt;= B; sum++) {
+                for (int d = 0; d &lt;= 9; d++) {
+                    if (sum &gt;= d) {
+                        next[sum] = (next[sum] + dp[sum - d]) % MOD;
+                    }
+                }
+            }
+            dp = next;
+        }
+
+        return (int) dp[B];
+    }
+}</code></pre>
+      </section>
+    </div>
+  </body>
+</html>

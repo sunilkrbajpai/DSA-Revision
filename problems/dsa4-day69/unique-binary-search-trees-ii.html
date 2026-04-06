@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Unique binary search trees II — DSA 4 Day 69</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q2. Unique binary search trees II</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 69</span>
+          <span class="tag">DP: Grids &amp; BSTs</span>
+        </div>
+      </header>
+
+      <p class="prose" style="margin-top: -0.5rem; margin-bottom: 1.25rem; font-size: 0.95rem">
+        <em>Note:</em> Some platforms call this “II” but only ask for the <strong>count</strong> of
+        structures (not listing every tree). That is the classic Catalan-number DP — different from
+        generating all trees.
+      </p>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(A²)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(A)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            Count BSTs storing <span class="rev-hl">1 … A</span> (shape only; in-order is fixed once
+            values are 1…n).
+          </li>
+          <li>
+            Pick root <code>r</code>: left subtree is a BST on <code>r − 1</code> nodes, right on
+            <code>n − r</code> nodes → <code>dp[n] += dp[r−1] × dp[n−r]</code>.
+          </li>
+          <li>
+            <code>dp[0] = 1</code> (empty tree), <code>dp[1] = 1</code>. Answer <code>dp[A]</code> is the
+            <code>A</code>-th Catalan number.
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem</h2>
+        <div class="prose">
+          <p>
+            Given an integer <code>A</code>, how many <strong>structurally different</strong> binary
+            search trees exist that store the values <code>1, 2, …, A</code> exactly once each?
+          </p>
+          <p><strong>Constraints:</strong> <code>1 ≤ A ≤ 18</code>.</p>
+          <p>
+            <strong>Input:</strong> integer <code>A</code>. <strong>Output:</strong> integer — number of
+            unique BST shapes.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input &amp; output)</h2>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = 1</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>1</code></pre>
+          </div>
+          <p class="io-hint">Only a single-node tree.</p>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = 2</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>2</code></pre>
+          </div>
+          <p class="io-hint">Root 1 (2 on right) or root 2 (1 on left).</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
+          <p>
+            For nodes <code>1…n</code>, every BST has some <strong>root</strong> <code>r</code>. Values
+            <code>&lt; r</code> go left, <code>&gt; r</code> go right. The left subtree is a BST on
+            <code>r − 1</code> nodes and the right on <code>n − r</code> nodes; choices multiply. Sum over
+            <code>r = 1 … n</code>. Subproblems are “count BSTs with <code>k</code> nodes” for
+            <code>k &lt; n</code> — fill <code>dp[0…A]</code> bottom-up.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Enumerate all trees</h3>
+              <span class="badge badge--tc">Explodes with A</span>
+            </div>
+            <p class="detail">Not needed when only the count is required.</p>
+          </article>
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Catalan DP (root split)</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(A²) · SC O(A)</span>
+            </div>
+            <p class="detail">Classic recurrence; fits easily in 32-bit for <code>A ≤ 18</code>.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <p class="rev-note">
+          LeetCode name: <code>numTrees(int n)</code> — same body as <code>solve</code> below.
+        </p>
+        <pre class="code-tight"><code>public class Solution {
+
+    public int solve(int A) {
+        if (A &lt;= 1) {
+            return 1;
+        }
+
+        <span class="cmt">// dp[n] = # structurally distinct BSTs with n nodes (values 1..n)</span>
+        int[] dp = new int[A + 1];
+        dp[0] = 1; <span class="cmt">// one empty tree</span>
+        dp[1] = 1;
+
+        for (int nodes = 2; nodes &lt;= A; nodes++) {
+            <span class="cmt">// root = 1..nodes → left size root-1, right size nodes-root</span>
+            for (int root = 1; root &lt;= nodes; root++) {
+                int left = dp[root - 1];
+                int right = dp[nodes - root];
+                dp[nodes] += left * right;
+            }
+        }
+        return dp[A];
+    }
+}</code></pre>
+      </section>
+    </div>
+  </body>
+</html>

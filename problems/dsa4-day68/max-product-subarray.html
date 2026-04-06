@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Max product subarray — DSA 4 Day 68</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q4. Max product subarray</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 68</span>
+          <span class="tag">DP: Introduction</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(N)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(1) (two running extremes) or O(N) with full DP arrays
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            Contiguous subarray → extend a window ending at <code>i</code>; track the
+            <span class="rev-hl">best product ending at i</span>.
+          </li>
+          <li>
+            A <strong>negative</strong> can turn a very negative product into a large positive on the
+            next step — so keep both <strong>max</strong> and <strong>min</strong> product ending at
+            each index.
+          </li>
+          <li>
+            At each <code>A[i]</code>, new subarray can <strong>start fresh</strong> at
+            <code>A[i]</code>, or extend the previous max/min chain — take
+            <code>max/min</code> of <code>A[i]</code>, <code>prevMax × A[i]</code>,
+            <code>prevMin × A[i]</code>.
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem</h2>
+        <div class="prose">
+          <p>
+            Given an integer array <code>A</code> of length <code>N</code>, find a
+            <strong>contiguous</strong> subarray with at least one element whose
+            <strong>product</strong> is as large as possible. Return that maximum product.
+          </p>
+          <p>
+            <strong>Constraints:</strong> <code>1 ≤ N ≤ 5 × 10<sup>5</sup></code>,
+            <code>−100 ≤ A[i] ≤ 100</code>. The answer fits in a 32-bit signed integer.
+          </p>
+          <p>
+            <strong>Input:</strong> integer array <code>A</code>. <strong>Output:</strong> one integer
+            — maximum subarray product.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input &amp; output)</h2>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [4, 2, -5, 1]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>8</code></pre>
+          </div>
+          <p class="io-hint">Subarray <code>[4, 2]</code> has product <code>8</code>.</p>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [-3, 0, -5, 0]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>0</code></pre>
+          </div>
+          <p class="io-hint">
+            Any single <code>0</code> gives product <code>0</code>; no subarray beats that here.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
+          <p>
+            Unlike maximum <strong>sum</strong> subarray (Kadane), <strong>product</strong> flips sign
+            when you multiply by a negative number. The best product ending at <code>i</code> might come
+            from the <strong>smallest</strong> (most negative) product ending at <code>i − 1</code>, not
+            the largest. So keep two states: max and min product ending at the current position. Zeros
+            reset the chain naturally if you always consider starting a new subarray at
+            <code>A[i]</code> alone.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Try all subarrays</h3>
+              <span class="badge badge--tc">TC O(N²) or O(N³)</span>
+            </div>
+            <p class="detail">Too slow for <code>N = 5 × 10<sup>5</sup></code>.</p>
+          </article>
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">One pass — max &amp; min ending here</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(N) · SC O(1)</span>
+            </div>
+            <p class="detail">
+              Same recurrence as storing <code>maxDP[i]</code> / <code>minDP[i]</code>; only the previous
+              values are needed.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <p class="rev-note">
+          InterviewBit often uses <code>public int maxProduct(final int[] A)</code> — same body as
+          <code>solve</code> below.
+        </p>
+        <pre class="code-tight"><code>public class Solution {
+
+    public int solve(int[] A) {
+        int n = A.length;
+        <span class="cmt">// Best / worst product of any subarray that ENDS at index i (rolling)</span>
+        int maxEnding = A[0];
+        int minEnding = A[0];
+        int globalMax = A[0];
+
+        for (int i = 1; i &lt; n; i++) {
+            int x = A[i];
+            <span class="cmt">// 1) start new subarray at x  2) extend previous max  3) extend previous min (neg × neg)</span>
+            int opt1 = x;
+            int opt2 = maxEnding * x;
+            int opt3 = minEnding * x;
+
+            maxEnding = Math.max(opt1, Math.max(opt2, opt3));
+            minEnding = Math.min(opt1, Math.min(opt2, opt3));
+
+            globalMax = Math.max(globalMax, maxEnding);
+        }
+        return globalMax;
+    }
+}</code></pre>
+        <p class="rev-note" style="margin-top: 1rem">
+          <strong>Table form (same logic):</strong> <code>maxDP[i]</code> / <code>minDP[i]</code> as in
+          your template — each row only depends on <code>i − 1</code>, so the loop above is equivalent
+          with <code>O(1)</code> extra space.
+        </p>
+      </section>
+    </div>
+  </body>
+</html>

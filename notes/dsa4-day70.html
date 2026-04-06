@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Day 70 Notes — Knapsack DP</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>DSA 4 — Day 70 revision notes</h1>
+        <div class="hero-meta">
+          <span class="tag">Topic</span>
+          <span class="tag">Knapsack DP</span>
+        </div>
+      </header>
+
+      <p class="prose" style="margin-bottom: 1.5rem">
+        Knapsack variants: <strong>0-1</strong>, <strong>unbounded</strong>, <strong>fractional</strong>
+        (greedy by ratio), and <strong>min-cost</strong> to hit exact capacity (unbounded, DP).
+      </p>
+
+      <section class="section" id="patterns-beginner">
+        <h2>Big ideas (explained simply)</h2>
+
+        <h3 class="notes-subh">0-1 knapsack</h3>
+        <div class="prose">
+          <p>
+            <code>dp[w]</code> = best value with capacity <code>w</code>. For each item, update from high
+            <code>w</code> down so you do not reuse the same item in one pass:
+            <code>dp[w] = max(dp[w], dp[w - wt] + val])</code>.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Unbounded knapsack</h3>
+        <div class="prose">
+          <p>
+            Same recurrence shape, but scan capacity <strong>upward</strong> (or structure loops so
+            <code>dp[i - wt]</code> can already include another copy of the same item). Often
+            <code>O(capacity × number of item types)</code>.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Fractional knapsack</h3>
+        <div class="prose">
+          <p>
+            Sort by <code>value / weight</code> descending; take items fully then a fraction of the next.
+            Output is often <code>⌊ans × 100⌋</code> — accumulate in fixed-point with <code>long</code> to
+            stay exact.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Min cost for exact filling (party / coins)</h3>
+        <div class="prose">
+          <p>
+            <code>dp[s] = min cost</code> for exact sum <code>s</code> using unbounded “sizes”
+            <code>B[i]</code> at cost <code>C[i]</code>. Then sum <code>dp[capacity]</code> per person.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">No two consecutive ON (signal / binary strings)</h3>
+        <div class="prose">
+          <p>
+            Length <code>A</code> binary, no adjacent <code>1</code>s. Let <code>z</code> = count ending in
+            <code>0</code>, <code>o</code> = ending in <code>1</code>: new <code>z = z + o</code>,
+            new <code>o = z</code> (previous). Mod <code>10<sup>9</sup>+7</code>. Same as             Fibonacci-flavored
+            growth in total <code>z + o</code>.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Buying candies (value = A×B per packet)</h3>
+        <div class="prose">
+          <p>
+            Each packet type is one unbounded item: “weight” = cost <code>C[i]</code>, “value” = total
+            sweetness <code>A[i]·B[i]</code>. Forward DP on budget <code>0…D</code> — same as unbounded
+            knapsack for max value.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Problems (this day)</h2>
+        <ul class="prose" style="list-style: none; padding: 0; margin: 0">
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day70/knapsack-01.html">Q1. 0-1 Knapsack</a>
+            — backward <code>w</code> loop, <code>O(N·C)</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day70/unbounded-knapsack.html">Q2. Unbounded knapsack</a>
+            — forward <code>w</code>, <code>O(A·N)</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day70/fractional-knapsack.html">Q3. Fractional knapsack</a>
+            — greedy ratio, <code>⌊ans·100⌋</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day70/tushars-birthday-party.html">Q4. Tushar's birthday party</a>
+            — min-cost unbounded per capacity
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day70/ways-to-send-the-signal.html">Q5. Ways to send the signal</a>
+            — no adjacent ON, two-state DP, <code>O(A)</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day70/buying-candies.html">Q6. Buying candies</a>
+            — sweetness <code>A[i]·B[i]</code>, unbounded, <code>O(N·D)</code>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </body>
+</html>

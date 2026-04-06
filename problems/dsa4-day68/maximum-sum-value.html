@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Maximum sum value — DSA 4 Day 68</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q5. Maximum sum value</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 68</span>
+          <span class="tag">DP: Introduction</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(N)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(1)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            Maximize <code>A[i]·B + A[j]·C + A[k]·D</code> with
+            <span class="rev-hl">i ≤ j ≤ k</span> (statement uses 1-based indices; code uses 0-based).
+          </li>
+          <li>
+            Sweep left to right: keep the best value of the <strong>first</strong> term seen so far,
+            then the best <strong>first + second</strong> with valid indices, then the full
+            <strong>triple</strong>.
+          </li>
+          <li>
+            Use <code>long</code> for products and sums while updating; cast the final answer to
+            <code>int</code> as required.
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem</h2>
+        <div class="prose">
+          <p>
+            You are given an integer array <code>A</code> of length <code>N</code> and integers
+            <code>B</code>, <code>C</code>, and <code>D</code>. Choose indices
+            <code>i, j, k</code> such that <code>1 ≤ i ≤ j ≤ k ≤ N</code> (in the statement’s
+            1-based indexing) to <strong>maximize</strong>
+          </p>
+          <p style="text-align: center; font-family: var(--font-mono, monospace)">
+            A[i] × B + A[j] × C + A[k] × D.
+          </p>
+          <p>
+            <strong>Constraints:</strong> <code>1 ≤ N ≤ 10<sup>5</sup></code>,
+            <code>−10<sup>4</sup> ≤ A[i], B, C, D ≤ 10<sup>4</sup></code>.
+          </p>
+          <p>
+            <strong>Input:</strong> array <code>A</code>, then integers <code>B, C, D</code>.
+            <strong>Output:</strong> one integer — the maximum value.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input &amp; output)</h2>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [1, 5, -3, 4, -2]
+B = 2, C = 1, D = -1</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>18</code></pre>
+          </div>
+          <p class="io-hint">
+            e.g. <code>i = j = 2</code>, <code>k = 3</code> (1-based):
+            <code>5×2 + 5×1 + (−3)×(−1) = 18</code>.
+          </p>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [3, 2, 1]
+B = 1, C = -10, D = 3</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>-4</code></pre>
+          </div>
+          <p class="io-hint">
+            e.g. <code>i = 1</code>, <code>j = k = 3</code> (1-based):
+            <code>3×1 + 1×(−10) + 1×3 = −4</code>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
+          <p>
+            Brute force over all triples <code>i ≤ j ≤ k</code> is <code>O(N³)</code>. Instead, scan
+            the array once. After processing indices <code>0 … t</code>, let
+            <code>maxB</code> be the largest <code>A[p]·B</code> with <code>p ≤ t</code>. Then the best
+            value of <code>A[i]·B + A[j]·C</code> with <code>i ≤ j ≤ t</code> is tracked in
+            <code>maxBC</code>: at index <code>t</code> you may set <code>j = t</code> and pair with
+            any earlier <code>i</code> via <code>maxB</code>. Similarly <code>maxBCD</code> extends with
+            <code>k = t</code>. Updating <code>maxB → maxBC → maxBCD</code> in that order at each step
+            respects <code>i ≤ j ≤ k</code> including <code>i = j = k</code>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Enumerate all (i, j, k)</h3>
+              <span class="badge badge--tc">TC O(N³)</span>
+            </div>
+            <p class="detail">Too slow for <code>N = 10<sup>5</sup></code>.</p>
+          </article>
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">One pass — prefix bests</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(N) · SC O(1)</span>
+            </div>
+            <p class="detail">Three running aggregates <code>maxB</code>, <code>maxBC</code>, <code>maxBCD</code>.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>public class Solution {
+
+    public int solve(int[] A, int B, int C, int D) {
+        <span class="cmt">// i = j = k = 0: only triple using the first element so far</span>
+        long maxB = (long) A[0] * B;
+        long maxBC = maxB + (long) A[0] * C;
+        long maxBCD = maxBC + (long) A[0] * D;
+
+        for (int i = 1; i &lt; A.length; i++) {
+            long curB = (long) A[i] * B;
+            long curC = (long) A[i] * C;
+            long curD = (long) A[i] * D;
+
+            <span class="cmt">// Best first term using any index ≤ i (may take p = i)</span>
+            maxB = Math.max(maxB, curB);
+
+            <span class="cmt">// Best (first + second) with j ≤ i; if j = i, first part is maxB including i</span>
+            maxBC = Math.max(maxBC, maxB + curC);
+
+            <span class="cmt">// Full objective with k ≤ i; if k = i, use latest maxBC</span>
+            maxBCD = Math.max(maxBCD, maxBC + curD);
+        }
+
+        return (int) maxBCD;
+    }
+}</code></pre>
+      </section>
+    </div>
+  </body>
+</html>

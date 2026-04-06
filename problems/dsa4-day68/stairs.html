@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stairs — DSA 4 Day 68</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q1. Stairs</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 68</span>
+          <span class="tag">DP: Introduction</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(A)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(1) iterative, O(A) memoized
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            Count <span class="rev-hl">distinct sequences</span> of 1- and 2-step moves that sum to
+            <code>A</code>.
+          </li>
+          <li>
+            Last move is either 1 or 2 steps →
+            <code>ways(n) = ways(n−1) + ways(n−2)</code>, with <code>ways(1)=1</code>,
+            <code>ways(2)=2</code>.
+          </li>
+          <li>Take every sum <strong>mod</strong> <code>10<sup>9</sup>+7</code>; use <code>long</code> before modulo if needed.</li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem</h2>
+        <div class="prose">
+          <p>
+            You are climbing a staircase and it takes <code>A</code> steps to reach the top. Each time
+            you can climb either <strong>1</strong> or <strong>2</strong> steps. In how many
+            <strong>distinct</strong> ways can you climb to the top?
+          </p>
+          <p>Return the number of distinct ways modulo <code>1_000_000_007</code>.</p>
+          <p><strong>Constraints:</strong> <code>1 ≤ A ≤ 10<sup>5</sup></code>.</p>
+          <p>
+            <strong>Input:</strong> integer <code>A</code>. <strong>Output:</strong> one integer — count
+            mod <code>10<sup>9</sup>+7</code>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input &amp; output)</h2>
+        <p class="examples-lead">
+          Small values of <code>A</code>; list all sequences of 1s and 2s that sum to <code>A</code>.
+        </p>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = 2</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>2</code></pre>
+          </div>
+          <p class="io-hint">Ways: <code>[1, 1]</code>, <code>[2]</code>.</p>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = 3</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>3</code></pre>
+          </div>
+          <p class="io-hint">Ways: <code>[1, 1, 1]</code>, <code>[1, 2]</code>, <code>[2, 1]</code>.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
+          <p>
+            <strong>For this problem:</strong> “Distinct ways” means <strong>ordered</strong> sequences of
+            moves (1 or 2) whose total length is <code>A</code>. From the top, your <strong>last</strong>
+            move either used 1 step (you were at <code>A−1</code>) or 2 steps (you were at
+            <code>A−2</code>). Those cases don’t overlap and cover everything, so
+            <code>ways(A) = ways(A−1) + ways(A−2)</code>. Base cases: <code>ways(1)=1</code>,
+            <code>ways(2)=2</code>. This is the Fibonacci shift; compute bottom-up in
+            <code>O(A)</code> with <code>O(1)</code> space, or top-down with memo. Apply modulo on each
+            addition; use <code>long</code> when adding two residues so you don’t overflow
+            <code>int</code> before taking mod.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Recursion without memo</h3>
+              <span class="badge badge--tc">TC O(2<sup>A</sup>) · SC O(A) stack</span>
+            </div>
+            <p class="detail">Correct but explodes for <code>A = 10<sup>5</sup></code>.</p>
+          </article>
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">DP memoization (top-down)</h3>
+              <span class="badge badge--tc">TC O(A) · SC O(A)</span>
+            </div>
+            <p class="detail">
+              <code>dp[n] = −1</code> until computed; <code>dp[n] = (dp[n−1]+dp[n−2]) mod MOD</code>.
+            </p>
+          </article>
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Iterative DP (bottom-up)</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(A) · SC O(1)</span>
+            </div>
+            <p class="detail">
+              Keep two previous values and roll forward — same recurrence, minimal memory.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <p class="rev-note">
+          <strong>InterviewBit-style:</strong> single argument <code>A</code>; method name
+          <code>solve</code>. Top-down memo matches the usual Fibonacci-on-stairs template; modulo uses
+          <code>long</code> for the sum before casting.
+        </p>
+        <pre class="code-tight"><code>import java.util.Arrays;
+
+public class Solution {
+    <span class="cmt">// Statement asks for count mod 1e9+7</span>
+    private static final int MOD = 1_000_000_007;
+    <span class="cmt">// dp[n] = ways to reach step n (after memo fills, no longer -1)</span>
+    private int[] dp;
+
+    public int solve(int A) {
+        <span class="cmt">// Index 0..A; -1 means “not computed yet”</span>
+        dp = new int[A + 1];
+        Arrays.fill(dp, -1);
+        return ways(A);
+    }
+
+    private int ways(int n) {
+        <span class="cmt">// Bases: 1 step → one way [1]; 2 steps → [1,1] and [2]</span>
+        if (n == 1 || n == 2) {
+            dp[n] = n;
+            return dp[n];
+        }
+        <span class="cmt">// Memo hit — already combined ways(n-1) + ways(n-2) for this n</span>
+        if (dp[n] != -1) {
+            return dp[n];
+        }
+        <span class="cmt">// Last hop is 1 step from n-1, or 2 steps from n-2 — disjoint cases</span>
+        long a = ways(n - 1);
+        long b = ways(n - 2);
+        <span class="cmt">// long avoids overflow before %; then fit back into int</span>
+        dp[n] = (int) ((a + b) % MOD);
+        return dp[n];
+    }
+}</code></pre>
+        <p class="rev-note" style="margin-top: 1rem">
+          <strong>Constant space (same recurrence):</strong> only the previous two values matter, so you
+          can roll forward without an array.
+        </p>
+        <pre class="code-tight"><code>public int solveIterative(int A) {
+    if (A &lt;= 2) {
+        return A;
+    }
+    <span class="cmt">// ways(1), ways(2) — extend to ways(3)..ways(A)</span>
+    int prev2 = 1;
+    int prev1 = 2;
+    for (int i = 3; i &lt;= A; i++) {
+        <span class="cmt">// cur = ways(i) = ways(i-1) + ways(i-2)</span>
+        int cur = (int) (((long) prev1 + prev2) % 1_000_000_007L);
+        prev2 = prev1;
+        prev1 = cur;
+    }
+    return prev1; <span class="cmt">// holds ways(A) after loop ends</span>
+}</code></pre>
+      </section>
+    </div>
+  </body>
+</html>

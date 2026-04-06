@@ -529,6 +529,35 @@ body.index-page .shell {
   background: linear-gradient(180deg, var(--accent), rgba(61, 158, 255, 0.35));
 }
 
+/* Problem pages — optional figures (e.g. diagrams under /images/) */
+.problem-figure {
+  margin: 0;
+  padding: 1rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+}
+
+.problem-figure img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.problem-figure-caption {
+  margin: 1rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.problem-figure-caption code {
+  font-size: 0.86em;
+}
+
 /* Revision notes — quick scan */
 .takeaway {
   margin: 0 0 1.75rem;

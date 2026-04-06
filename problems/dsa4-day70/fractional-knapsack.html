@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fractional knapsack — DSA 4 Day 70</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q3. Fractional knapsack</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 70</span>
+          <span class="tag">Knapsack DP</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(N log N)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(N)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            You may take <span class="rev-hl">fractions</span> of items — greedy by
+            <strong>value/weight</strong> ratio (descending) is optimal.
+          </li>
+          <li>
+            Take whole items while they fit; then fill remaining capacity with a fraction of the next
+            best ratio.
+          </li>
+          <li>
+            Return <code>⌊ ans × 100 ⌋</code> where <code>ans</code> is the maximum total value (not an
+            integer in general). Accumulate in a form that matches this floor (e.g. track
+            <code>value × 100</code> with careful integer math for the last fraction).
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem</h2>
+        <div class="prose">
+          <p>
+            Values <code>A[i]</code>, weights <code>B[i]</code>, knapsack capacity <code>C</code>. Maximize
+            total value with total weight <strong>≤ C</strong>, where items can be <strong>split</strong>
+            arbitrarily.
+          </p>
+          <p>
+            Let the optimal total value be <code>ans</code>. Return
+            <code>⌊ ans × 100 ⌋</code> (floor of <code>ans</code> times 100).
+          </p>
+          <p>
+            <strong>Constraints:</strong> <code>1 ≤ N ≤ 10<sup>5</sup></code>,
+            <code>1 ≤ A[i], B[i] ≤ 10<sup>3</sup></code>, <code>1 ≤ C ≤ 10<sup>3</sup></code>.
+          </p>
+          <p>
+            <strong>Input:</strong> <code>A</code>, <code>B</code>, <code>C</code>.
+            <strong>Output:</strong> integer as defined above.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input &amp; output)</h2>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [60, 100, 120]
+B = [10, 20, 30]
+C = 50</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>24000</code></pre>
+          </div>
+          <p class="io-hint">
+            Take full weights <code>10</code> and <code>20</code>, then <code>2/3</code> of the
+            weight-<code>30</code> item → value <code>60 + 100 + 80 = 240</code> →
+            <code>⌊240 × 100⌋ = 24000</code>.
+          </p>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [10, 20, 30, 40]
+B = [12, 13, 15, 19]
+C = 10</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>2105</code></pre>
+          </div>
+          <p class="io-hint">
+            Best ratio is the last item; take <code>10/19</code> of it →
+            <code>⌊(40 × 10 / 19) × 100⌋ = 2105</code>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
+          <p>
+            With fractions allowed, an exchange argument shows you should never take a lower-ratio item
+            before a higher-ratio one is exhausted: swapping a small amount of weight from a worse item to
+            a better one strictly increases value. So sort by <code>A[i]/B[i]</code> descending and pack
+            greedily. This is <strong>not</strong> DP — <strong>O(N log N)</strong> sort dominates.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">0-1 or unbounded DP</h3>
+              <span class="badge badge--tc">Wrong model</span>
+            </div>
+            <p class="detail">Fractions change the structure; greedy by ratio is the standard solution.</p>
+          </article>
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Sort by value/weight, greedy fill</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(N log N) · SC O(N)</span>
+            </div>
+            <p class="detail">Scale by 100 for the required floor output; use integer arithmetic for the fractional tail.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <p class="rev-note">
+          Running total is in “<code>value × 100</code>” units: whole items add
+          <code>value × 100</code>; a partial item adds
+          <code>(value × takenWeight × 100) / weight</code> using integer division (floor). Use
+          <code>long</code> for the sum so many items do not overflow.
+        </p>
+        <pre class="code-tight"><code>import java.util.Arrays;
+
+public class Solution {
+
+    static class Item {
+        int value;
+        int weight;
+        double ratio;
+
+        Item(int value, int weight) {
+            this.value = value;
+            this.weight = weight;
+            this.ratio = (double) value / weight;
+        }
+    }
+
+    public int solve(int[] A, int[] B, int C) {
+        int n = A.length;
+        Item[] items = new Item[n];
+        for (int i = 0; i &lt; n; i++) {
+            items[i] = new Item(A[i], B[i]);
+        }
+        Arrays.sort(items, (a, b) -&gt; Double.compare(b.ratio, a.ratio));
+
+        <span class="cmt">// Accumulate ⌊ans·100⌋ exactly in long (whole + fractional tail)</span>
+        long acc = 0;
+        int cap = C;
+        for (Item it : items) {
+            if (cap == 0) {
+                break;
+            }
+            if (it.weight &lt;= cap) {
+                acc += (long) it.value * 100;
+                cap -= it.weight;
+            } else {
+                acc += (long) it.value * cap * 100 / it.weight;
+                cap = 0;
+            }
+        }
+        return (int) acc;
+    }
+}</code></pre>
+      </section>
+    </div>
+  </body>
+</html>

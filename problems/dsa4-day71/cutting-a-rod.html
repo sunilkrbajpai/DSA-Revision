@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cutting a rod — DSA 4 Day 71</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q2. Cutting a rod</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 71</span>
+          <span class="tag">Additional knapsack</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(N²)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(N)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            Rod length <code>N</code> = <code>A.length</code>. <code>A[i]</code> is the price of a piece of
+            length <span class="rev-hl">i + 1</span> (one-based length).
+          </li>
+          <li>
+            Cut the rod into pieces with positive integer lengths summing to <code>N</code>; you may use the
+            same length many times (e.g. four pieces of length 1).
+          </li>
+          <li>
+            <code>dp[j]</code> = max revenue for length-<code>j</code> rod. For each allowed piece length
+            <code>L</code> with price <code>A[L−1]</code>:
+            <code>dp[j] = max(dp[j], dp[j − L] + price)</code>, forward <code>j</code> → unbounded pieces.
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem</h2>
+        <div class="prose">
+          <p>
+            A rod has length <code>N</code> where <code>N = A.length</code>. Array <code>A</code> gives the
+            selling price of a piece of length <code>1, 2, …, N</code> respectively
+            (<code>A[0]</code> for length 1, …, <code>A[N−1]</code> for length <code>N</code>). Cut the rod
+            into pieces (integer lengths) and sell them to <strong>maximize</strong> total price.
+          </p>
+          <p>
+            <strong>Constraints:</strong> <code>1 ≤ N ≤ 1000</code>,
+            <code>0 ≤ A[i] ≤ 10<sup>6</sup></code>.
+          </p>
+          <p>
+            <strong>Input:</strong> price array <code>A</code> of length <code>N</code>.
+            <strong>Output:</strong> integer — maximum obtainable value.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input &amp; output)</h2>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [3, 4, 1, 6, 2]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>15</code></pre>
+          </div>
+          <p class="io-hint">Five pieces of length 1: <code>5 × 3 = 15</code>.</p>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [1, 5, 2, 5, 6]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>11</code></pre>
+          </div>
+          <p class="io-hint">e.g. lengths <code>2 + 2 + 1</code> → <code>5 + 5 + 1</code>.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
+          <p>
+            You partition total length <code>N</code> into parts; each part of length <code>L</code> pays
+            <code>A[L−1]</code>. That is exactly <strong>unbounded knapsack</strong> on length: “capacity” =
+            rod length, “items” = choose a piece length <code>L</code> with cost <code>L</code> and value
+            <code>A[L−1]</code>, maximize value filling capacity <code>N</code>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Try every partition recursively</h3>
+              <span class="badge badge--tc">Exponential</span>
+            </div>
+            <p class="detail"><code>O(N²)</code> DP is standard.</p>
+          </article>
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Unbounded knapsack on length</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(N²) · SC O(N)</span>
+            </div>
+            <p class="detail">Outer loop over piece lengths, inner over total length — same as buying candies style max DP.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>public class Solution {
+
+    public int solve(int[] A) {
+        if (A == null || A.length == 0) {
+            return 0;
+        }
+
+        int n = A.length;
+        int[] dp = new int[n + 1];
+
+        for (int L = 1; L &lt;= n; L++) {
+            int price = A[L - 1];
+            for (int j = L; j &lt;= n; j++) {
+                <span class="cmt">// One piece of length L + best for remaining length j - L</span>
+                dp[j] = Math.max(dp[j], dp[j - L] + price);
+            }
+        }
+        return dp[n];
+    }
+}</code></pre>
+      </section>
+    </div>
+  </body>
+</html>

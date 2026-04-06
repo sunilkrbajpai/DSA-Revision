@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Day 69 Notes — DP: Grids &amp; BSTs</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>DSA 4 — Day 69 revision notes</h1>
+        <div class="hero-meta">
+          <span class="tag">Topic</span>
+          <span class="tag">DP: Grids &amp; BSTs</span>
+        </div>
+      </header>
+
+      <p class="prose" style="margin-bottom: 1.5rem">
+        Grid DP from <strong>neighbors</strong> (paths), and counting BST <strong>shapes</strong> by
+        splitting at each possible root (Catalan-style recurrence).
+      </p>
+
+      <section class="section" id="patterns-beginner">
+        <h2>Big ideas (explained simply)</h2>
+
+        <h3 class="notes-subh">Unique paths with obstacles</h3>
+        <div class="prose">
+          <p>
+            Only moves right/down → cell <code>(i,j)</code> is reached from above or from the left. If
+            not blocked: <code>ways(i,j) = ways(i−1,j) + ways(i,j−1)</code>. Obstacle cells have 0 ways.
+            Compress to one dimension: scanning a row left to right, each <code>dp[j]</code> first
+            means “from top”, then add “from left”.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Unique BST count (Catalan DP)</h3>
+        <div class="prose">
+          <p>
+            For <code>n</code> distinct sorted keys, choose root <code>r</code>: left subtree has
+            <code>r − 1</code> nodes, right has <code>n − r</code>. Total trees:
+            <code>dp[n] = Σ<sub>r=1</sub><sup>n</sup> dp[r−1]·dp[n−r]</code>, with <code>dp[0]=1</code>.
+            <code>O(n²)</code> time, <code>O(n)</code> space.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">2 × N grid — no touching cells (house robber on columns)</h3>
+        <div class="prose">
+          <p>
+            Vertically stacked cells in one column are neighbors → at most one pick per column, value
+            <code>max(row0, row1)</code>. Using column <code>i</code> blocks <code>i±1</code>. Reduce
+            to maximum-weight independent set on a path: <code>dp[i] = max(dp[i−1], w[i]+dp[i−2])</code>,
+            <code>O(N)</code> time, <code>O(1)</code> space.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">N-digit numbers with fixed digit sum (digit DP)</h3>
+        <div class="prose">
+          <p>
+            First digit <code>1…9</code>, then <code>A − 1</code> digits <code>0…9</code>. Let
+            <code>dp[s]</code> be ways to reach sum <code>s</code> after the prefix built so far; each
+            new digit adds a convolution with <code>0…9</code> on sums. Modulo <code>10<sup>9</sup>+7</code>.
+            Roughly <code>O(A · B · 10)</code> time, <code>O(B)</code> space.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Max rectangle of 1s (histogram + stack)</h3>
+        <div class="prose">
+          <p>
+            For each row, column heights = consecutive 1s going upward. Largest all-1 rectangle ending at
+            that row equals the largest rectangle under that histogram. Solve histogram with a monotone
+            stack in <code>O(M)</code> per row, <code>O(N·M)</code> total.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Minimum path sum (down / right)</h3>
+        <div class="prose">
+          <p>
+            <code>dp[i][j] = A[i][j] + min(dp[i−1][j], dp[i][j−1])</code>. Initialize first row and column
+            as prefix sums. Roll to one row: after updating <code>dp[0]</code> for the new row, scan
+            <code>j = 1…N−1</code> with <code>dp[j] = min(old dp[j], dp[j−1]) + A[i][j]</code>.
+            <code>O(M·N)</code> time, <code>O(N)</code> space.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Minimum path sum in a triangle</h3>
+        <div class="prose">
+          <p>
+            From <code>(i, j)</code> go to <code>(i+1, j)</code> or <code>(i+1, j+1)</code>. Bottom-up:
+            <code>dp[j] = A[i][j] + min(dp[j], dp[j+1])</code> after seeding <code>dp</code> with the last
+            row.             <code>O(n²)</code> time, <code>O(n)</code> extra space for <code>n</code> rows.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Non-crossing chords on a circle (Catalan)</h3>
+        <div class="prose">
+          <p>
+            Pairing <code>2A</code> points with <code>A</code> non-intersecting chords is counted by the
+            Catalan numbers. Recurrence: pick one point’s partner, split into two independent arcs with
+            <code>2j</code> and <code>2(A−1−j)</code> points →
+            <code>dp[A] = Σ dp[j]·dp[A−1−j]</code>, <code>dp[0]=dp[1]=1</code>, modulo
+            <code>10<sup>9</sup>+7</code>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Problems (this day)</h2>
+        <ul class="prose" style="list-style: none; padding: 0; margin: 0">
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day69/unique-paths-in-a-grid.html">Q1. Unique paths in a grid</a>
+            — row DP, obstacles
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day69/unique-binary-search-trees-ii.html">Q2. Unique binary search trees II</a>
+            — Catalan, root split
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day69/max-sum-without-adjacent-elements.html">Q3. Max sum without adjacent elements</a>
+            — column max + house robber, <code>O(N)</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day69/n-digit-numbers.html">Q4. N digit numbers</a>
+            — digit-sum DP, mod <code>10<sup>9</sup>+7</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day69/max-rectangle-in-binary-matrix.html">Q5. Max rectangle in binary matrix</a>
+            — row histograms, stack, <code>O(N·M)</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day69/min-sum-path-in-matrix.html">Q6. Min sum path in matrix</a>
+            — grid DP, one row, <code>O(M·N)</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day69/min-sum-path-in-triangle.html">Q7. Min sum path in triangle</a>
+            — bottom-up on one array, <code>O(n²)</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day69/intersecting-chords-in-a-circle.html">Q8. Intersecting chords in a circle</a>
+            — non-crossing matchings, Catalan DP, mod
+          </li>
+        </ul>
+      </section>
+    </div>
+  </body>
+</html>

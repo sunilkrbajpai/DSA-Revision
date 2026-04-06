@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Day 71 Notes — Additional knapsack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>DSA 4 — Day 71 revision notes</h1>
+        <div class="hero-meta">
+          <span class="tag">Topic</span>
+          <span class="tag">Additional knapsack</span>
+        </div>
+      </header>
+
+      <p class="prose" style="margin-bottom: 1.5rem">
+        Counting coin combinations with a <strong>specific modulo</strong>, rod cutting as unbounded knapsack
+        on length, <strong>0-1 knapsack</strong> when capacity is huge but values are small (DP on total
+        value / min weight), <strong>distinct subsequences</strong> with a backward 1D DP over the target
+        string, <strong>Let's Party</strong> (<code>f(n)=f(n−1)+(n−1)f(n−2)</code> mod <code>10003</code>),
+        and <strong>longest Fibonacci subsequence</strong> with DP on the last pair of indices.
+      </p>
+
+      <section class="section" id="patterns-beginner">
+        <h2>Big ideas (explained simply)</h2>
+
+        <h3 class="notes-subh">Coin sum infinite (count multisets)</h3>
+        <div class="prose">
+          <p>
+            <code>dp[j]</code> = number of ways to make sum <code>j</code>. Outer loop over
+            <strong>coin types</strong>, inner <code>j</code> from coin to <code>B</code>:
+            <code>dp[j] += dp[j − coin]</code>. Modulo <code>10<sup>6</sup>+7</code> here (check statement).
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Rod cutting</h3>
+        <div class="prose">
+          <p>
+            Piece of length <code>L</code> pays <code>A[L−1]</code>. Maximize sum of prices for pieces that
+            sum in length to <code>N</code> — forward unbounded DP on <code>dp[0…N]</code>.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">0-1 Knapsack II (large capacity)</h3>
+        <div class="prose">
+          <p>
+            When <code>C</code> and weights are large but <code>Σ A[i]</code> is small, use
+            <code>dp[v]</code> = minimum weight to achieve value <code>v</code>, update <code>v</code>
+            downward per item. Answer = max <code>v</code> with <code>dp[v] ≤ C</code>. Classic
+            <code>dp[w]</code> backward over capacity still correct if <code>N·C</code> is acceptable.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Distinct subsequences</h3>
+        <div class="prose">
+          <p>
+            <code>dp[j]</code> = ways to match <code>B[0…j−1]</code> using processed prefix of
+            <code>A</code>; <code>dp[0]=1</code>. For each char of <code>A</code>, loop
+            <code>j = |B| … 1</code>; if match, <code>dp[j] += dp[j−1]</code> (mod). Backward
+            <code>j</code> avoids double-counting one <code>A</code> position when <code>B</code> repeats
+            letters.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Let's Party</h3>
+        <div class="prose">
+          <p>
+            Count matchings on <code>n</code> labeled people: <code>f(n) = f(n−1) + (n−1)·f(n−2)</code>,
+            bases <code>f(1)=1</code>, <code>f(2)=2</code>. Roll two variables; mod <code>10003</code>.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Longest Fibonacci subsequence</h3>
+        <div class="prose">
+          <p>
+            <code>dp[i][j]</code> = max length of Fibonacci-like subsequence ending at indices
+            <code>i &lt; j</code>. If <code>A[j]−A[i]</code> appears at <code>k &lt; i</code>, extend from
+            <code>(k,i)</code>. Map values to indices; require length <code>≥ 3</code>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Problems (this day)</h2>
+        <ul class="prose" style="list-style: none; padding: 0; margin: 0">
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day71/coin-sum-infinite.html">Q1. Coin sum infinite</a>
+            — combinations, mod <code>10<sup>6</sup>+7</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day71/cutting-a-rod.html">Q2. Cutting a rod</a>
+            — unbounded by length, <code>O(N²)</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day71/knapsack-01-ii.html">Q3. 0-1 Knapsack II</a>
+            — value-DP / min weight for each total value
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day71/distinct-subsequences.html">Q4. Distinct subsequences</a>
+            — <code>O(|A|·|B|)</code>, mod <code>10<sup>9</sup>+7</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day71/lets-party.html">Q5. Let's Party</a>
+            — <code>f(n)=f(n−1)+(n−1)f(n−2)</code>, mod <code>10003</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day71/longest-fibonacci-subsequence.html">Q6. Longest Fibonacci subsequence</a>
+            — <code>O(n²)</code> DP on last pair
+          </li>
+        </ul>
+      </section>
+    </div>
+  </body>
+</html>

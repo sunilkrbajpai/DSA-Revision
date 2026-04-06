@@ -91,6 +91,13 @@ B = [2, 4, 6, 7, 9, 9]</code></pre>
       <section class="section">
         <h2>How to think about it</h2>
         <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
           <p>
             This is the classic <strong>interval scheduling maximization</strong> problem. Greedy rule:
             sort jobs by <strong>earliest finish time</strong> <code>B[i]</code>. Scan in that

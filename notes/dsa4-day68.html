@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Day 68 Notes — DP: Introduction</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>DSA 4 — Day 68 revision notes</h1>
+        <div class="hero-meta">
+          <span class="tag">Topic</span>
+          <span class="tag">DP: Introduction</span>
+        </div>
+      </header>
+
+      <p class="prose" style="margin-bottom: 1.5rem">
+        Counting and optimization with <strong>overlapping subproblems</strong> — often a short
+        recurrence from “what happens in the last step?”
+      </p>
+
+      <section class="section" id="patterns-beginner">
+        <h2>Big ideas (explained simply)</h2>
+
+        <h3 class="notes-subh">Stairs — distinct ways with 1- or 2-steps</h3>
+        <div class="prose">
+          <p>
+            To reach step <code>n</code>, you either came from <code>n−1</code> (one step) or from
+            <code>n−2</code> (two steps). So <code>ways(n) = ways(n−1) + ways(n−2)</code>, with small
+            bases. Watch <strong>modulo</strong> on every addition; use <code>long</code> if two ints
+            might overflow before mod.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Minimum number of squares summing to A</h3>
+        <div class="prose">
+          <p>
+            Try every possible <strong>last</strong> square <code>i²</code> with <code>i² ≤ n</code>:
+            <code>dp[n] = min<sub>i</sub> (1 + dp[n − i²])</code>, and <code>dp[0] = 0</code>. Upper
+            bound before minimizing: <code>n</code> (all <code>1²</code>). Time
+            <code>O(A√A)</code> with memo or bottom-up table.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Fibonacci — definition as DP</h3>
+        <div class="prose">
+          <p>
+            <code>f(0)=0</code>, <code>f(1)=1</code>, <code>f(n)=f(n−1)+f(n−2)</code>. Memo or a tiny
+            loop from 0 to <code>A</code>; two variables enough for <code>O(1)</code> space. Contrast
+            with <strong>Stairs</strong>: same recurrence shape, different bases (and stairs often use
+            modulo).
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Max product subarray</h3>
+        <div class="prose">
+          <p>
+            For each end index, track the largest and <strong>smallest</strong> product of a contiguous
+            subarray ending there — negatives can turn the min into the next max. Transition:
+            <code>max(A[i], prevMax×A[i], prevMin×A[i])</code> and the symmetric min. One pass
+            <code>O(N)</code>, <code>O(1)</code> space if you only keep the previous pair.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Maximum sum value (three coefficients, i ≤ j ≤ k)</h3>
+        <div class="prose">
+          <p>
+            Maximize <code>A[i]B + A[j]C + A[k]D</code> with non-decreasing indices. One left-to-right
+            pass: maintain best <code>A[·]B</code>, then best <code>A[·]B + A[·]C</code> with valid
+            <code>i ≤ j</code>, then best full triple. Each step updates in order
+            <code>maxB → maxBC → maxBCD</code> using <code>long</code> for intermediates.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Problems (this day)</h2>
+        <ul class="prose" style="list-style: none; padding: 0; margin: 0">
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day68/stairs.html">Q1. Stairs</a>
+            — Fibonacci-style DP, modulo
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day68/minimum-number-of-squares.html">Q2. Minimum number of squares</a>
+            — try last square <code>i²</code>, <code>O(A√A)</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day68/fibonacci-number.html">Q3. Fibonacci number</a>
+            — <code>f(0), f(1)</code> bases, memo or two-pointer scan
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day68/max-product-subarray.html">Q4. Max product subarray</a>
+            — max &amp; min ending at <code>i</code>, <code>O(N)</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day68/maximum-sum-value.html">Q5. Maximum sum value</a>
+            — <code>i ≤ j ≤ k</code>, prefix <code>maxB / maxBC / maxBCD</code>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </body>
+</html>

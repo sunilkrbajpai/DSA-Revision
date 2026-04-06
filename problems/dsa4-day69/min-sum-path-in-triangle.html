@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Min sum path in triangle — DSA 4 Day 69</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q7. Min sum path in triangle</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 69</span>
+          <span class="tag">DP: Grids &amp; BSTs</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(n²)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(n)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            Row <code>i</code> has <code>i + 1</code> numbers. From <code>(i, j)</code> you may go to
+            <span class="rev-hl">(i + 1, j)</span> or <span class="rev-hl">(i + 1, j + 1)</span> — the two
+            adjacent cells on the row below.
+          </li>
+          <li>
+            <strong>Bottom-up:</strong> <code>dp[j]</code> = min path sum from <code>(i, j)</code> down
+            to the base. Initialize <code>dp</code> with the last row, then walk upward:
+            <code>dp[j] = A[i][j] + min(dp[j], dp[j+1])</code>.
+          </li>
+          <li>
+            Only one array of length <code>n</code> (bottom width) is needed.
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem</h2>
+        <div class="prose">
+          <p>
+            Given a triangle as a list of rows (first row length 1, each next row one element longer),
+            find the <strong>minimum path sum</strong> from the top cell to any cell on the bottom row.
+            Each step goes to an <strong>adjacent</strong> number in the row below: from column
+            <code>j</code> on row <code>i</code> you may move to column <code>j</code> or
+            <code>j + 1</code> on row <code>i + 1</code>.
+          </p>
+          <p>
+            <strong>Constraints:</strong> number of rows <code>≤ 1000</code> (typical platform bounds);
+            cell values within judge limits.
+          </p>
+          <p>
+            <strong>Input:</strong> <code>ArrayList&lt;ArrayList&lt;Integer&gt;&gt;</code> (or equivalent nested
+            list). <strong>Output:</strong> integer — minimum path sum.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input &amp; output)</h2>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [
+      [2],
+     [3, 4],
+    [6, 5, 7],
+   [4, 1, 8, 3]
+]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>11</code></pre>
+          </div>
+          <p class="io-hint">Optimal path: <code>2 + 3 + 5 + 1 = 11</code>.</p>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [[1]]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>1</code></pre>
+          </div>
+          <p class="io-hint">Single row, single cell — the minimum path is that element alone.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
+          <p>
+            From <code>(i, j)</code> the future depends only on the triangle below — <strong>optimal
+            substructure</strong>. Either recurse top-down with memo or fill from the bottom: the cost
+            to finish from <code>(i, j)</code> is <code>A[i][j] + min(cost(i+1,j), cost(i+1,j+1))</code>.
+            Reusing one row of “cost to bottom” avoids an <code>O(n²)</code> extra table if you update
+            in place from the last row upward.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">DFS every path</h3>
+              <span class="badge badge--tc">Exponential</span>
+            </div>
+            <p class="detail">Too many root-to-leaf paths without memoization.</p>
+          </article>
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Bottom-up on one array</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(n²) · SC O(n)</span>
+            </div>
+            <p class="detail">Start from last row; for each cell above, add value and take min of two children in <code>dp</code>.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <p class="rev-note">
+          InterviewBit: <code>minimumTotal(ArrayList&lt;ArrayList&lt;Integer&gt;&gt; a)</code> — same logic as
+          <code>solve</code> below.
+        </p>
+        <pre class="code-tight"><code>import java.util.ArrayList;
+
+public class Solution {
+
+    public int solve(ArrayList&lt;ArrayList&lt;Integer&gt;&gt; A) {
+        if (A == null || A.isEmpty()) {
+            return 0;
+        }
+
+        int n = A.size();
+        int[] dp = new int[n];
+
+        <span class="cmt">// dp[j] = min path sum from (n-1, j) down — i.e. last row values</span>
+        for (int j = 0; j &lt; n; j++) {
+            dp[j] = A.get(n - 1).get(j);
+        }
+
+        for (int i = n - 2; i &gt;= 0; i--) {
+            for (int j = 0; j &lt;= i; j++) {
+                <span class="cmt">// Move to (i+1, j) or (i+1, j+1); keep cheaper continuation</span>
+                dp[j] = A.get(i).get(j) + Math.min(dp[j], dp[j + 1]);
+            }
+        }
+        return dp[0];
+    }
+}</code></pre>
+      </section>
+    </div>
+  </body>
+</html>

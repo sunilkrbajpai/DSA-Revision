@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Unique paths in a grid — DSA 4 Day 69</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q1. Unique paths in a grid</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 69</span>
+          <span class="tag">DP: Grids &amp; BSTs</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(n·m)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(m) (one row), or O(n·m) full grid
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            From <span class="rev-hl">(1,1)</span> to <span class="rev-hl">(n,m)</span> (1-based), move
+            only <strong>right</strong> or <strong>down</strong>. Count paths; <code>1</code> = obstacle,
+            <code>0</code> = free.
+          </li>
+          <li>
+            Without obstacles: paths to <code>(i,j)</code> = paths to cell above + paths to cell left
+            (with base cases).
+          </li>
+          <li>
+            One-row DP: <code>dp[j]</code> = ways to current row’s column <code>j</code>; before
+            processing <code>(i,j)</code>, <code>dp[j]</code> still holds “from top”; add
+            <code>dp[j−1]</code> for “from left”.
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem</h2>
+        <div class="prose">
+          <p>
+            Given a grid of size <code>n × m</code>, start at <strong>(1, 1)</strong> and end at
+            <strong>(n, m)</strong>. From <code>(x, y)</code> you may move only to
+            <code>(x, y + 1)</code> or <code>(x + 1, y)</code>.
+          </p>
+          <p>
+            Some cells are <strong>obstacles</strong>: <code>A[i][j] = 1</code> means blocked,
+            <code>0</code> means empty. Return the number of <strong>unique</strong> valid paths.
+            Source and destination use <strong>1-based</strong> coordinates in the statement; in Java,
+            <code>A[0][0]</code> is <code>(1,1)</code> and <code>A[n−1][m−1]</code> is <code>(n,m)</code>.
+          </p>
+          <p>
+            <strong>Constraints:</strong> <code>1 ≤ n, m ≤ 100</code>, entries <code>0</code> or
+            <code>1</code>.
+          </p>
+          <p>
+            <strong>Input:</strong> 2D array <code>A</code> (size <code>n × m</code>).
+            <strong>Output:</strong> integer — path count.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input &amp; output)</h2>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [
+  [0, 0, 0],
+  [0, 1, 0],
+  [0, 0, 0]
+]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>2</code></pre>
+          </div>
+          <p class="io-hint">
+            Two monotone routes around the obstacle at the center (1-based <code>(2,2)</code>).
+          </p>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [
+  [0, 0, 0],
+  [1, 1, 1],
+  [0, 0, 0]
+]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>0</code></pre>
+          </div>
+          <p class="io-hint">The middle row blocks every path from top to bottom region.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
+          <p>
+            Any path reaches <code>(i,j)</code> only from <code>(i−1,j)</code> or <code>(i,j−1)</code>.
+            So <code>ways(i,j) = 0</code> if blocked, else <code>ways(i−1,j) + ways(i,j−1)</code> (with
+            bases for the first row/column). That is <code>O(n·m)</code> with a 2D table, or
+            <code>O(m)</code> space by reusing one row: when scanning row <code>i</code>,
+            <code>dp[j]</code> still stores the value from row <code>i−1</code> until you combine with the
+            left neighbor in the same row.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">DFS / backtracking</h3>
+              <span class="badge badge--tc">Exponential in worst case</span>
+            </div>
+            <p class="detail">Correct but impractical without memo; grid DP is simpler.</p>
+          </article>
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">2D DP table</h3>
+              <span class="badge badge--tc">TC O(n·m) · SC O(n·m)</span>
+            </div>
+            <p class="detail">Explicit <code>dp[i][j]</code> — easy to reason about.</p>
+          </article>
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Rolling 1D array</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(n·m) · SC O(m)</span>
+            </div>
+            <p class="detail">One row of counts; update in row-major order.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <p class="rev-note">
+          LeetCode-style name: <code>uniquePathsWithObstacles(int[][] obstacleGrid)</code> — same logic
+          as <code>solve</code> below.
+        </p>
+        <pre class="code-tight"><code>public class Solution {
+
+    public int solve(int[][] A) {
+        if (A == null || A.length == 0 || A[0].length == 0) {
+            return 0;
+        }
+        int n = A.length;
+        int m = A[0].length;
+
+        if (A[0][0] == 1) {
+            return 0;
+        }
+
+        <span class="cmt">// dp[j] = paths to cell (currentRow, j); before inner update = “from top”</span>
+        int[] dp = new int[m];
+        dp[0] = 1;
+
+        for (int i = 0; i &lt; n; i++) {
+            for (int j = 0; j &lt; m; j++) {
+                if (A[i][j] == 1) {
+                    dp[j] = 0;
+                } else if (j &gt; 0) {
+                    <span class="cmt">// dp[j] still count from (i-1,j); dp[j-1] already row i, j-1</span>
+                    dp[j] += dp[j - 1];
+                }
+            }
+        }
+        return dp[m - 1];
+    }
+}</code></pre>
+      </section>
+    </div>
+  </body>
+</html>

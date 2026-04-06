@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Minimum number of squares — DSA 4 Day 68</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q2. Minimum number of squares</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 68</span>
+          <span class="tag">DP: Introduction</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(A√A)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(A)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            Minimize how many <span class="rev-hl">perfect squares</span> sum to <code>A</code> (each
+            term is <code>k²</code> for integer <code>k ≥ 1</code>).
+          </li>
+          <li>
+            <strong>Last square</strong> might be <code>i²</code> for any <code>i</code> with
+            <code>i² ≤ A</code>:
+            <code>dp[A] = 1 + min<sub>i</sub> dp[A − i²]</code>, base <code>dp[0] = 0</code>.
+          </li>
+          <li>
+            Trivial upper bound <code>dp[A] ≤ A</code> (use <code>A</code> copies of <code>1²</code>) —
+            use that to initialize before taking the min over choices.
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem</h2>
+        <div class="prose">
+          <p>
+            Given an integer <code>A</code>, return the <strong>minimum count</strong> of positive
+            integers whose <strong>squares</strong> sum to <code>A</code>. (Order of the numbers does not
+            matter; only how many squares you use.)
+          </p>
+          <p><strong>Constraints:</strong> <code>1 ≤ A ≤ 10<sup>5</sup></code>.</p>
+          <p>
+            <strong>Input:</strong> integer <code>A</code>. <strong>Output:</strong> one integer — the
+            minimum number of squares.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input &amp; output)</h2>
+        <p class="examples-lead">
+          Expand <code>A</code> as sums of <code>1²</code>, <code>2²</code>, … and count terms.
+        </p>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = 6</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>3</code></pre>
+          </div>
+          <p class="io-hint">
+            e.g. six <code>1²</code> works but uses 6 numbers; better:
+            <code>1² + 1² + 2² = 1 + 1 + 4 = 6</code> → 3 squares.
+          </p>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = 5</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>2</code></pre>
+          </div>
+          <p class="io-hint"><code>1² + 2² = 1 + 4 = 5</code>.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
+          <p>
+            You want the <strong>fewest</strong> perfect squares that sum to <code>A</code>. Fix one
+            “last” square <code>i²</code>: then the rest must sum to <code>A − i²</code>, and you already
+            know the optimal count for that smaller target — <span class="rev-hl">optimal substructure</span>.
+            Try every <code>i</code> with <code>1 ≤ i² ≤ A</code> and take
+            <code>1 + min dp[A − i²]</code>. State <code>dp[0] = 0</code> (nothing left to represent).
+            Initialize a running min with a safe upper bound such as <code>A</code> (all <code>1²</code>).
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Recursion without memo</h3>
+              <span class="badge badge--tc">Exponential</span>
+            </div>
+            <p class="detail">Same recurrence but recomputes subproblems — too slow for <code>A = 10<sup>5</sup></code>.</p>
+          </article>
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">DP (top-down or bottom-up)</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(A√A) · SC O(A)</span>
+            </div>
+            <p class="detail">
+              For each <code>n</code> from <code>0</code> to <code>A</code>, try all square deductions
+              <code>n − i²</code>. Lagrange’s four-square theorem says the answer is never more than 4,
+              but the DP loop is still the standard coding interview solution here.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <p class="rev-note">
+          InterviewBit uses <code>countMinSquares</code>; below, <code>solve</code> is the entry point
+          used elsewhere in this site — same logic.
+        </p>
+        <pre class="code-tight"><code>import java.util.Arrays;
+
+public class Solution {
+    <span class="cmt">// dp[k] = min squares that sum to k (-1 until solved)</span>
+    private int[] dp;
+
+    public int solve(int A) {
+        dp = new int[A + 1];
+        Arrays.fill(dp, -1);
+        <span class="cmt">// Subproblem “sum exactly A using fewest squares”</span>
+        return count(A);
+    }
+
+    private int count(int n) {
+        <span class="cmt">// First time we need min squares for total n</span>
+        if (dp[n] == -1) {
+            <span class="cmt">// Safe max: use n times 1² = n squares (always valid)</span>
+            int best = n;
+            <span class="cmt">// Suppose the *last* square in an optimal split is i²; try all i</span>
+            for (int i = 1; i * i &lt;= n; i++) {
+                <span class="cmt">// 1 (for i²) + optimal count for what’s left (n - i²)</span>
+                best = Math.min(best, 1 + count(n - i * i));
+            }
+            dp[n] = best;
+        }
+        return dp[n];
+    }
+}</code></pre>
+        <p class="rev-note" style="margin-top: 1rem">
+          Platform stub equivalent:
+          <code>public int countMinSquares(int A) { … return count(A); }</code> with the same
+          <code>count</code> / <code>dp</code> as above.
+        </p>
+      </section>
+    </div>
+  </body>
+</html>

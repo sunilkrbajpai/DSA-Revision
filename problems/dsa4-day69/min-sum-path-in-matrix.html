@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Min sum path in matrix — DSA 4 Day 69</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q6. Min sum path in matrix</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 69</span>
+          <span class="tag">DP: Grids &amp; BSTs</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(M·N)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(N) (one row)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            Start <span class="rev-hl">top-left</span>, end <span class="rev-hl">bottom-right</span>; moves
+            only <strong>down</strong> or <strong>right</strong>.
+          </li>
+          <li>
+            <code>dp[j]</code> = minimum path sum to current row’s cell <code>(row, j)</code>. Before
+            inner update, <code>dp[j]</code> is the best sum from <strong>above</strong>; compare with
+            <code>dp[j−1]</code> from the <strong>left</strong>.
+          </li>
+          <li>
+            Cells can be <strong>negative</strong>; still use the same recurrence (no greedy shortcut).
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem</h2>
+        <div class="prose">
+          <p>
+            Given an <code>M × N</code> grid <code>A</code> of integers, find a path from the top-left to
+            the bottom-right that <strong>minimizes</strong> the sum of all visited cells. You may move
+            only <strong>right</strong> or <strong>down</strong> at each step.
+          </p>
+          <p>
+            <strong>Constraints:</strong> <code>1 ≤ M, N ≤ 2000</code>,
+            <code>−1000 ≤ A[i][j] ≤ 1000</code>.
+          </p>
+          <p>
+            <strong>Input:</strong> 2D array <code>A</code>. <strong>Output:</strong> integer — minimum
+            path sum.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input &amp; output)</h2>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [
+  [1, 3, 2],
+  [4, 3, 1],
+  [5, 6, 1]
+]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>8</code></pre>
+          </div>
+          <p class="io-hint">
+            One optimal route: <code>1 → 3 → 2 → 1 → 1</code> (sum <code>8</code>).
+          </p>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [
+  [1, -3, 2],
+  [2, 5, 10],
+  [5, -5, 1]
+]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>-1</code></pre>
+          </div>
+          <p class="io-hint">
+            e.g. <code>1 → −3 → 5 → −5 → 1</code>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
+          <p>
+            The last step to <code>(i, j)</code> comes from <code>(i−1, j)</code> or <code>(i, j−1)</code>
+            only. So the cheapest path obeys
+            <code>best(i, j) = A[i][j] + min(best(i−1, j), best(i, j−1))</code> with row/column bases as
+            prefix sums along the first row and first column. You can store one row of <code>best</code>
+            and overwrite left-to-right when processing each new row.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Try all paths</h3>
+              <span class="badge badge--tc">Exponential</span>
+            </div>
+            <p class="detail">Each cell is a binary choice — too many paths without memoization.</p>
+          </article>
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Grid DP (one row)</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(M·N) · SC O(N)</span>
+            </div>
+            <p class="detail">Same as full <code>dp[i][j]</code> table, but only previous row is needed.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <p class="rev-note">
+          LeetCode / InterviewBit: <code>minPathSum(int[][] A)</code> — same body as
+          <code>solve</code> below.
+        </p>
+        <pre class="code-tight"><code>public class Solution {
+
+    public int solve(int[][] A) {
+        if (A == null || A.length == 0 || A[0].length == 0) {
+            return 0;
+        }
+
+        int m = A.length;
+        int n = A[0].length;
+        int[] dp = new int[n];
+
+        dp[0] = A[0][0];
+        <span class="cmt">// First row: only way is keep moving right</span>
+        for (int j = 1; j &lt; n; j++) {
+            dp[j] = dp[j - 1] + A[0][j];
+        }
+
+        for (int i = 1; i &lt; m; i++) {
+            <span class="cmt">// First column: only from above</span>
+            dp[0] += A[i][0];
+            for (int j = 1; j &lt; n; j++) {
+                <span class="cmt">// dp[j] = best from up (old value); dp[j-1] = best from left</span>
+                dp[j] = Math.min(dp[j], dp[j - 1]) + A[i][j];
+            }
+        }
+        return dp[n - 1];
+    }
+}</code></pre>
+      </section>
+    </div>
+  </body>
+</html>
