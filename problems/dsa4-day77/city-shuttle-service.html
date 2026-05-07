@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>City Shuttle Service — DSA 4 Day 77</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q3. City Shuttle Service</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 77</span>
+          <span class="tag">Mandatory evaluation</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(S + |A|) with S = max stop index
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(S)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            Each request <code>[num, p, d]</code> adds <code>num</code> riders after stop <code>p</code> is served and
+            removes them when the bus reaches <code>d</code> (they ride on segments from <code>p</code> toward
+            <code>d</code>, not including the arrival at <code>d</code> in the same way as classic interval models).
+          </li>
+          <li>
+            Build a <strong>difference array</strong> on stops: <code>diff[p] += num</code>,
+            <code>diff[d] -= num</code>. Prefix sum over stops = passengers on board after handling stop <code>i</code>
+            (eastbound sweep).
+          </li>
+          <li>
+            If any prefix exceeds <code>B</code>, return <code>0</code>; else <code>1</code>.
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem (full statement)</h2>
+        <div class="prose">
+          <p>
+            Shuttle runs east through stops <code>0, 1, 2, …</code>. Capacity <code>B</code> seats. Requests
+            <code>A</code>: each row <code>[numPassengers, pickupStop, dropoffStop]</code> with
+            <code>pickupStop &lt; dropoffStop</code>. All passengers for a request board at pickup and leave at dropoff.
+          </p>
+          <p>
+            Return <code>1</code> if every request can be served without ever having more than <code>B</code> passengers
+            on the bus; otherwise <code>0</code>.
+          </p>
+          <p>
+            <strong>Constraints:</strong> <code>1 ≤ |A| ≤ 1000</code>; <code>1 ≤ B ≤ 10<sup>5</sup></code>;
+            <code>1 ≤ numPassengers ≤ 100</code>; <code>0 ≤ pickupStop &lt; dropoffStop ≤ 1000</code>.
+          </p>
+        </div>
+        <h3 class="notes-subh">Input format</h3>
+        <div class="prose">
+          <ul>
+            <li><code>A</code>: 2D array, each row <code>[numPassengers, pickupStop, dropoffStop]</code>.</li>
+            <li><code>B</code>: integer capacity.</li>
+          </ul>
+        </div>
+        <h3 class="notes-subh">Output format</h3>
+        <div class="prose">
+          <p><code>1</code> if feasible, <code>0</code> otherwise.</p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input, output, explanation, dry run)</h2>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [[2, 1, 5], [3, 3, 7]]
+B = 4</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>0</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run</h4>
+          <div class="prose">
+            <p>
+              After stop <code>1</code>: load <code>2</code>. After stop <code>3</code>: load <code>2 + 3 = 5 &gt; 4</code>
+              → impossible.
+            </p>
+          </div>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [[2, 1, 5], [3, 3, 7]]
+B = 5</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>1</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run</h4>
+          <div class="prose">
+            <p>
+              Peak load <code>5</code> after pickups through stop <code>3</code>; drops at <code>5</code> and
+              <code>7</code> stay within capacity.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
+          <p>
+            Same geometry as “maximum concurrent intervals on a line” — sweep east and track occupancy.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Difference array + prefix sum</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">O(S + |A|)</span>
+            </div>
+            <p class="detail">Constant-time updates per request; one linear scan over stop coordinates.</p>
+          </article>
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Simulate every segment</h3>
+              <span class="badge badge--tc">O(|A| · S)</span>
+            </div>
+            <p class="detail">Redundant when <code>S ≤ 1000</code> but inelegant.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>public class Solution {
+
+    public int solve(int[][] A, int B) {
+        int[] diff = new int[1002];  <span class="cmt">// stops ≤ 1000</span>
+        for (int[] r : A) {
+            int num = r[0], p = r[1], d = r[2];
+            diff[p] += num;
+            diff[d] -= num;
+        }
+        int curr = 0;
+        for (int i = 0; i &lt;= 1000; i++) {
+            curr += diff[i];
+            if (curr &gt; B) {
+                return 0;
+            }
+        }
+        return 1;
+    }
+}</code></pre>
+      </section>
+    </div>
+  </body>
+</html>

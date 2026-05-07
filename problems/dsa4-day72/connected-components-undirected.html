@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Connected components (undirected) — DSA 4 Day 72</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q3. Connected components in an undirected graph</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 72</span>
+          <span class="tag">Graphs 1: Introduction, DFS &amp; Cycle Detection</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(A + E)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(A + E)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            Vertices <code>0 … A−1</code>, undirected edges <code>B[i] = [u, v]</code>. List every
+            <span class="rev-hl">connected component</span> as a sorted list of vertex ids.
+          </li>
+          <li>
+            Run <strong>DFS</strong> or <strong>BFS</strong> from each unvisited vertex; collect all vertices
+            reached in one traversal as one component.
+          </li>
+          <li>
+            <strong>Sort</strong> vertices inside each component, then <strong>sort the list of
+            components</strong> by their first element (smallest vertex in each component).
+          </li>
+          <li>Isolated vertices form singleton components (e.g. <code>[5]</code>).</li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem (full statement)</h2>
+        <div class="prose">
+          <p>
+            Undirected graph with <code>A</code> vertices numbered <code>0 … A−1</code> and <code>E</code>
+            edges. Each edge <code>B[i] = [u, v]</code> connects <code>u</code> and <code>v</code>.
+          </p>
+          <p>
+            Return a list of <strong>all connected components</strong>. Each component is the list of vertex
+            ids in that component. Before returning:
+          </p>
+          <ul>
+            <li>Sort vertices <strong>inside</strong> each component ascending.</li>
+            <li>Sort the list of components by their <strong>first element</strong> (which is the smallest id in
+            that component after sorting).</li>
+          </ul>
+          <p>
+            <strong>Constraints:</strong> <code>1 ≤ A, E ≤ 10<sup>5</sup></code>;
+            <code>0 ≤ B[i][0], B[i][1] &lt; A</code>.
+          </p>
+        </div>
+        <h3 class="notes-subh">Input format</h3>
+        <div class="prose">
+          <p>Integer <code>A</code>; 2D array <code>B</code> of size <code>E×2</code>.</p>
+        </div>
+        <h3 class="notes-subh">Output format</h3>
+        <div class="prose">
+          <p>
+            2D array / list of components (e.g. <code>int[][]</code> in Java). Method name may be
+            <code>getComponents</code>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input, output, explanation, dry run)</h2>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = 5
+B = [ [0, 1], [2, 1], [3, 4] ]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>[[0, 1, 2], [3, 4]]</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run</h4>
+          <div class="prose">
+            <p>
+              With <code>A = 5</code>, vertices are <code>0 … 4</code>. Edges connect <code>0–1–2</code> (one
+              component) and <code>3–4</code> (the other). Sort inside → <code>[0,1,2]</code> and
+              <code>[3,4]</code>. Order components by smallest vertex first → <code>0 &lt; 3</code>, so the output
+              order is <code>[[0,1,2],[3,4]]</code>.
+            </p>
+          </div>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = 7
+B = [ [0, 1], [6, 0], [2, 4], [2, 3], [3, 4] ]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>[[0, 1, 6], [2, 3, 4], [5]]</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run</h4>
+          <div class="prose">
+            <p>
+              Component 1: <code>0–1</code> and <code>0–6</code> → <code>{0,1,6}</code> → sorted
+              <code>[0,1,6]</code>. Component 2: <code>2–3–4</code> triangle path → <code>[2,3,4]</code>. Vertex
+              <code>5</code> isolated → <code>[5]</code>. Sort components by first element:
+              <code>0 &lt; 2 &lt; 5</code> → final order as output.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
+          <p>
+            Building an adjacency list and scanning every vertex once totals <code>O(A + E)</code> time over the
+            whole run.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Multi-source DFS / BFS</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(A + E) · SC O(A + E)</span>
+            </div>
+            <p class="detail">Each edge visited twice in undirected adjacency list; each vertex visited once.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <p class="rev-note">
+          Signature may be <code>getComponents(int A, int[][] B)</code> depending on the judge.
+        </p>
+        <pre class="code-tight"><code>import java.util.ArrayList;
+import java.util.Collections;
+
+public class Solution {
+
+    public int[][] getComponents(int A, int[][] B) {
+        <span class="cmt">// Undirected: each edge {u,v} appears as u→v and v→u in the adjacency list</span>
+        ArrayList&lt;ArrayList&lt;Integer&gt;&gt; adj = new ArrayList&lt;&gt;();
+        for (int i = 0; i &lt; A; i++) {
+            adj.add(new ArrayList&lt;&gt;());
+        }
+        for (int[] e : B) {
+            int u = e[0];
+            int v = e[1];
+            adj.get(u).add(v);
+            adj.get(v).add(u);
+        }
+
+        boolean[] visited = new boolean[A];
+        ArrayList&lt;ArrayList&lt;Integer&gt;&gt; components = new ArrayList&lt;&gt;();
+
+        <span class="cmt">// Every vertex belongs to exactly one component — visit each unvisited start once</span>
+        for (int i = 0; i &lt; A; i++) {
+            if (!visited[i]) {
+                ArrayList&lt;Integer&gt; comp = new ArrayList&lt;&gt;();
+                dfs(i, adj, visited, comp);  <span class="cmt">// flood-fill this connected piece</span>
+                Collections.sort(comp);  <span class="cmt">// statement: vertices inside a component sorted</span>
+                components.add(comp);
+            }
+        }
+
+        <span class="cmt">// Statement: order components by smallest vertex in each (first element after sort)</span>
+        components.sort((a, b) -&gt; a.get(0).compareTo(b.get(0)));
+
+        int[][] result = new int[components.size()][];
+        for (int i = 0; i &lt; components.size(); i++) {
+            ArrayList&lt;Integer&gt; list = components.get(i);
+            result[i] = new int[list.size()];
+            for (int j = 0; j &lt; list.size(); j++) {
+                result[i][j] = list.get(j);
+            }
+        }
+        return result;
+    }
+
+    <span class="cmt">// DFS collects every vertex reachable from “start” without crossing visited edges</span>
+    private void dfs(
+            int node,
+            ArrayList&lt;ArrayList&lt;Integer&gt;&gt; adj,
+            boolean[] visited,
+            ArrayList&lt;Integer&gt; comp) {
+        visited[node] = true;
+        comp.add(node);
+        for (int nb : adj.get(node)) {
+            if (!visited[nb]) {
+                dfs(nb, adj, visited, comp);  <span class="cmt">// same component — recurse into neighbor</span>
+            }
+        }
+    }
+}</code></pre>
+      </section>
+    </div>
+  </body>
+</html>

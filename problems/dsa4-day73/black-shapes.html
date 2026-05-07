@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Black Shapes — DSA 4 Day 73</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q5. Black Shapes</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 73</span>
+          <span class="tag">Graphs 2: BFS &amp; MST</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(N · M)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(N · M)</div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            Count <span class="rev-hl">4-connected</span> components of <code>'X'</code> (no diagonals).
+          </li>
+          <li>
+            Scan the grid; on each unvisited <code>'X'</code>, run DFS/BFS, mark the whole blob, increment
+            count.
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem (full statement)</h2>
+        <div class="prose">
+          <p>
+            Character matrix <code>A</code> of size <code>N×M</code>. Each cell is <code>'O'</code> (white) or
+            <code>'X'</code> (black). A <strong>black shape</strong> is a maximal 4-connected region of
+            <code>'X'</code> cells: two cells belong to the same shape if you can move between them using only
+            up/down/left/right steps through <code>'X'</code> — <strong>diagonals do not count</strong>.
+          </p>
+          <p>
+            Return the <strong>number</strong> of distinct black shapes (connected components of
+            <code>'X'</code>).
+          </p>
+          <p><strong>Constraints:</strong> <code>1 ≤ N, M ≤ 1000</code>; each cell is <code>'X'</code> or
+          <code>'O'</code>.</p>
+        </div>
+        <h3 class="notes-subh">Input format</h3>
+        <div class="prose">
+          <p>First argument: character matrix (e.g. <code>ArrayList&lt;String&gt;</code> or <code>char[][]</code>).</p>
+        </div>
+        <h3 class="notes-subh">Output format</h3>
+        <div class="prose">
+          <p>Single integer — count of black shapes.</p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input, output, explanation, dry run)</h2>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [ [X,X,X], [X,X,X], [X,X,X] ]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>1</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run</h4>
+          <div class="prose">
+            <p>
+              All nine cells are <code>'X'</code> and 4-adjacent to each other (grid is connected). One DFS/BFS
+              from any <code>'X'</code> visits every black cell → exactly <strong>one</strong> component.
+            </p>
+          </div>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [ [X,O], [O,X] ]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>2</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run</h4>
+          <div class="prose">
+            <p>
+              The two <code>'X'</code> cells are diagonal-only neighbors — not 4-adjacent — so they form
+              <strong>two</strong> separate shapes.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
+          <p>This is standard “count connected components” on an implicit grid graph with 4 edges per cell.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Grid DFS / BFS</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">O(NM)</span>
+            </div>
+            <p class="detail">Visit each unvisited X once per component.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>import java.util.ArrayList;
+
+public class Solution {
+
+    public int black(ArrayList&lt;String&gt; A) {
+        int n = A.size();
+        int m = A.get(0).length();
+        boolean[][] vis = new boolean[n][m];
+        int count = 0;
+        for (int i = 0; i &lt; n; i++) {
+            for (int j = 0; j &lt; m; j++) {
+                if (A.get(i).charAt(j) == 'X' &amp;&amp; !vis[i][j]) {
+                    dfs(A, vis, i, j, n, m);
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
+
+    private void dfs(ArrayList&lt;String&gt; A, boolean[][] vis, int r, int c, int n, int m) {
+        vis[r][c] = true;
+        int[][] d = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        for (int[] t : d) {
+            int nr = r + t[0], nc = c + t[1];
+            if (nr &gt;= 0 &amp;&amp; nr &lt; n &amp;&amp; nc &gt;= 0 &amp;&amp; nc &lt; m
+                    &amp;&amp; !vis[nr][nc] &amp;&amp; A.get(nr).charAt(nc) == 'X') {
+                dfs(A, vis, nr, nc, n, m);  <span class="cmt">// same component</span>
+            }
+        }
+    }
+}</code></pre>
+        <p class="rev-note">
+          If your API uses <code>char[][]</code> or <code>solve(char[][] A)</code>, replace
+          <code>A.get(i).charAt(j)</code> with <code>A[i][j]</code>.
+        </p>
+      </section>
+    </div>
+  </body>
+</html>

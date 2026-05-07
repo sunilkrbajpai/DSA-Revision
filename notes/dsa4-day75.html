@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Day 75 Notes — Lab Session on Interview Problems 2</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>DSA 4 — Day 75 revision notes</h1>
+        <div class="hero-meta">
+          <span class="tag">Topic</span>
+          <span class="tag">Lab Session on Interview Problems 2</span>
+        </div>
+      </header>
+
+      <p class="prose" style="margin-bottom: 1.5rem">
+        <strong>Stocks II</strong> — unlimited transactions, one position at a time: sum all positive day-to-day price
+        increases. <strong>Rolling maze</strong> — Dijkstra on roll lengths. <strong>Number of islands</strong> — count
+        connected components of <code>1</code>s using <strong>8-connectivity</strong> (orthogonal + diagonal).
+        <strong>Jump Game II</strong> — greedy farthest reach per jump layer in <code>O(n)</code>.
+      </p>
+
+      <section class="section" id="patterns-beginner">
+        <h2>Big ideas (explained simply)</h2>
+
+        <h3 class="notes-subh">Best Time to Buy and Sell Stocks II</h3>
+        <div class="prose">
+          <p>
+            Every uphill segment contributes its height difference; overlapping buys/sells along the same monotone rise
+            match one buy-low sell-high on that segment.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Shortest Distance in a Maze</h3>
+        <div class="prose">
+          <p>
+            From each stop, simulate rolls in four directions until a wall; relax candidate distances with a priority
+            queue. Skip stale pairs when popped distance exceeds stored best.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Number of Islands</h3>
+        <div class="prose">
+          <p>
+            This variant connects cells sharing an edge <strong>or a corner</strong>. BFS/DFS with eight direction
+            vectors; each unvisited <code>1</code> starts a new island.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Jump Game II</h3>
+        <div class="prose">
+          <p>
+            Track the end of the current jump “layer” and the farthest index reachable from that layer. When the scan
+            hits the layer end, increment jumps and extend the layer. If <code>A[0] == 0</code> with length &gt; 1, or the
+            layer cannot advance, return <code>−1</code>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Problems (this day)</h2>
+        <ul class="prose" style="list-style: none; padding: 0; margin: 0">
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day75/best-time-buy-sell-stocks-ii.html">Q1. Best Time to Buy and Sell Stocks II</a>
+            — greedy uplifts, <code>O(n)</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day75/shortest-distance-in-maze.html">Q2. Shortest Distance in a Maze</a>
+            — Dijkstra on rolls, <code>O(nm log(nm))</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day75/number-of-islands.html">Q3. Number of Islands</a>
+            — BFS/DFS, 8-neighbors, <code>O(nm)</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day75/jump-game-ii.html">Q4. Jump Game II</a>
+            — greedy layers, <code>O(n)</code>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </body>
+</html>

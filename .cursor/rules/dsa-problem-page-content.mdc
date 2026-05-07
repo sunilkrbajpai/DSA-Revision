@@ -1,0 +1,33 @@
+---
+description: Every problem HTML must be revision-complete (statement, I/O, dry run)
+alwaysApply: true
+---
+
+# DSA problem page content (revision-ready)
+
+When creating or editing `problems/dsa4-day**/*.html`, every page must support **self-contained revision** (no need to open the original judge). Include all of the following unless the user explicitly asks for a stub only.
+
+## Required sections (in order)
+
+1. **Hero + complexity** — `problem-hero`, `complexity-row` (time/space).
+2. **Quick revision** — `aside.takeaway` (bullets for the pattern).
+3. **Problem (full statement)** — `section` with:
+   - Verbatim-style **story** (what is given, what to compute, all **NOTES** from the source).
+   - **Constraints** — explicit bounds (`≤`, array sizes).
+   - **Input format** — `h3` + bullet list of arguments in order.
+   - **Output format** — `h3` + exact return type / meaning.
+4. **Examples (input & output)** — for **each** sample:
+   - `io-block` for **Input** and **Output** (separate `pre` blocks).
+   - **Short hint** under the pair if useful (`io-hint`).
+   - **Example explanation & dry run** — `h4` (e.g. “Why this output” / “Dry run”) + numbered steps: small hand trace, or minute-by-minute / union steps, so you can re-derive the answer while revising.
+5. **How to think about it** — the standard checklist + problem-specific intuition.
+6. **Approaches** — at least naive vs recommended with complexity badges.
+7. **Solution (Java)** — working code with `span.cmt` comments for non-obvious lines.
+
+## Optional
+
+- `mustKnow` / `highlightRed` only in `js/problems-data.js` (not in HTML body).
+
+## Naming
+
+Follow workspace rule **DSA revision naming**: **DSA 4**, folder `dsa4-dayNN`, problem titles **Q1 … Qn**.

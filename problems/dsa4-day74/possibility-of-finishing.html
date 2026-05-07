@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Possibility of Finishing — DSA 4 Day 74</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q1. Possibility of Finishing</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 74</span>
+          <span class="tag">Graphs 3 &amp; DP — Dijkstra, topo, decode, trees</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(A + M)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(A + M)</div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            <code>A</code> courses <code>1…A</code>. Pair <code>(B[i], C[i])</code> means: must complete course
+            <code>B[i]</code> <strong>before</strong> <code>C[i]</code> → directed edge
+            <span class="rev-hl">B[i] → C[i]</span>.
+          </li>
+          <li>
+            Finish all courses iff the graph is a <strong>DAG</strong> (no directed cycle) ⇔ there exists a
+            <strong>topological order</strong>.
+          </li>
+          <li>
+            <strong>Kahn:</strong> indegree <code>0</code> = no remaining prerequisites; repeatedly remove such
+            courses and decrement indegree of dependents. If you remove all <code>A</code> courses → possible
+            (<code>1</code>), else cycle (<code>0</code>).
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem (full statement)</h2>
+        <div class="prose">
+          <p>
+            There are <code>A</code> courses labeled <code>1</code> to <code>A</code>. Prerequisites are given
+            as two arrays <code>B</code> and <code>C</code> of the same length: for each index
+            <code>i</code>, the pair <code>(B[i], C[i])</code> means you must take course <code>B[i]</code>
+            before course <code>C[i]</code>.
+          </p>
+          <p>
+            Return <code>1</code> if it is possible to finish <strong>all</strong> courses respecting every
+            prerequisite, and <code>0</code> if it is impossible (e.g. a cycle in prerequisite dependencies).
+          </p>
+          <p>
+            <strong>Constraints:</strong> <code>1 ≤ A ≤ 6×10<sup>4</sup></code>;
+            <code>1 ≤ |B| = |C| ≤ 10<sup>5</sup></code>; <code>1 ≤ B[i], C[i] ≤ A</code>.
+          </p>
+        </div>
+        <h3 class="notes-subh">Input format</h3>
+        <div class="prose">
+          <ul>
+            <li>First argument: integer <code>A</code> — number of courses.</li>
+            <li>Second argument: integer array <code>B</code>.</li>
+            <li>Third argument: integer array <code>C</code> — same length as <code>B</code>; each
+            <code>(B[i], C[i])</code> is one prerequisite rule.</li>
+          </ul>
+        </div>
+        <h3 class="notes-subh">Output format</h3>
+        <div class="prose">
+          <p><code>1</code> if all courses can be finished, <code>0</code> otherwise.</p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input, output, explanation, dry run)</h2>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = 3
+B = [1, 2]
+C = [2, 3]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>1</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run (Kahn)</h4>
+          <div class="prose">
+            <p>Edges: <code>1→2</code>, <code>2→3</code>. Indegrees: course <code>1</code> has indegree
+            <code>0</code>; <code>2</code> has <code>1</code>; <code>3</code> has <code>1</code>.</p>
+            <ol>
+              <li>Queue starts with <code>[1]</code> (only course with indegree 0).</li>
+              <li>Pop <code>1</code>, count <code>1</code>, relax edge to <code>2</code>: indegree(<code>2</code>)
+              becomes <code>0</code> → enqueue <code>2</code>.</li>
+              <li>Pop <code>2</code>, count <code>2</code>, relax <code>3</code>: indegree <code>0</code> → enqueue
+              <code>3</code>.</li>
+              <li>Pop <code>3</code>, count <code>3</code>. Queue empty; <code>completed == A == 3</code> →
+              <strong>1</strong>.</li>
+            </ol>
+            <p>Valid order: <code>1 → 2 → 3</code>.</p>
+          </div>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = 2
+B = [1, 2]
+C = [2, 1]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>0</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run</h4>
+          <div class="prose">
+            <p>Edges: <code>1→2</code> and <code>2→1</code> — a directed 2-cycle.</p>
+            <p>
+              Indegree: both courses have indegree <code>1</code>. Queue of zero-indegree courses is
+              <strong>empty</strong>, so Kahn never starts → <code>completed = 0 &lt; A</code> →
+              <strong>0</strong>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
+          <p>
+            Same as “course schedule” / topological feasibility: cycle detection in a directed graph via BFS
+            layering (Kahn) or DFS three-colors.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Kahn (BFS by indegree)</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(A + M)</span>
+            </div>
+            <p class="detail">Count processed nodes; must equal <code>A</code>.</p>
+          </article>
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">DFS cycle detection</h3>
+              <span class="badge badge--tc">Same bounds</span>
+            </div>
+            <p class="detail">Detect back edge in directed graph.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+
+public class Solution {
+
+    public int solve(int A, int[] B, int[] C) {
+        List&lt;List&lt;Integer&gt;&gt; adj = new ArrayList&lt;&gt;();
+        for (int i = 0; i &lt;= A; i++) {
+            adj.add(new ArrayList&lt;&gt;());
+        }
+        int[] indeg = new int[A + 1];
+
+        for (int i = 0; i &lt; B.length; i++) {
+            int u = B[i];
+            int v = C[i];
+            adj.get(u).add(v);  <span class="cmt">// prerequisite u must come before v</span>
+            indeg[v]++;
+        }
+
+        Deque&lt;Integer&gt; q = new ArrayDeque&lt;&gt;();
+        for (int i = 1; i &lt;= A; i++) {
+            if (indeg[i] == 0) {
+                q.addLast(i);  <span class="cmt">// can take these courses immediately</span>
+            }
+        }
+
+        int done = 0;
+        while (!q.isEmpty()) {
+            int u = q.removeFirst();
+            done++;
+            for (int v : adj.get(u)) {
+                indeg[v]--;
+                if (indeg[v] == 0) {
+                    q.addLast(v);
+                }
+            }
+        }
+        return done == A ? 1 : 0;  <span class="cmt">// all removed ⇔ DAG ⇔ topological order exists</span>
+    }
+}</code></pre>
+      </section>
+    </div>
+  </body>
+</html>

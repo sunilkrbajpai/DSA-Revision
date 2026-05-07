@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Capture Regions on Board — DSA 4 Day 73</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q4. Capture Regions on Board</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 73</span>
+          <span class="tag">Graphs 2: BFS &amp; MST</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(N · M)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(N · M)</div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            Flip every <code>'O'</code> that is <span class="rev-hl">fully surrounded</span> by
+            <code>'X'</code> (4-neighbors) to <code>'X'</code>.
+          </li>
+          <li>
+            <code>'O'</code> touching the <strong>border</strong> cannot be captured — flood-fill from all
+            border <code>'O'</code> to mark “safe”; remaining <code>'O'</code> are captured.
+          </li>
+          <li>Second pass: flip unmarked <code>'O'</code> to <code>'X'</code>; restore safe markers to
+            <code>'O'</code>.</li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem (full statement)</h2>
+        <div class="prose">
+          <p>
+            A 2D board <code>A</code> of size <code>N×M</code> contains only <code>'X'</code> and
+            <code>'O'</code>. A <strong>region</strong> of <code>'O'</code> is <strong>captured</strong> if it
+            is completely surrounded by <code>'X'</code> in the sense that no <code>'O'</code> in that region
+            can reach the <strong>outside</strong> of the board by moving only up/down/left/right through
+            <code>'O'</code> cells.
+          </p>
+          <p>
+            <strong>Capture</strong> every such surrounded region by flipping each <code>'O'</code> in it to
+            <code>'X'</code>. Regions that touch the <strong>border</strong> have a path of <code>'O'</code> to the outside,
+            so they are <strong>not</strong> captured.
+          </p>
+          <p><strong>Constraints:</strong> <code>1 ≤ N, M ≤ 1000</code>.</p>
+        </div>
+        <h3 class="notes-subh">Input format</h3>
+        <div class="prose">
+          <p>
+            First (and only) argument: character matrix <code>A</code> (InterviewBit may pass
+            <code>ArrayList&lt;String&gt;</code> — same logic).
+          </p>
+        </div>
+        <h3 class="notes-subh">Output format</h3>
+        <div class="prose">
+          <p>
+            Mutate <code>A</code> <strong>in place</strong>; no return value. Pass-by-reference semantics so the
+            caller sees updated cells.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input, output, explanation, dry run)</h2>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input (before)</p>
+            <pre class="io-pre"><code>[ [X, X, X, X],
+  [X, O, O, X],
+  [X, X, O, X],
+  [X, O, X, X] ]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output (after in-place)</p>
+            <pre class="io-pre"><code>[ [X, X, X, X],
+  [X, X, X, X],
+  [X, X, X, X],
+  [X, O, X, X] ]</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run (algorithm on paper)</h4>
+          <div class="prose">
+            <ol>
+              <li>
+                <strong>Border <code>O</code>s</strong> — none on row 0 or col 0/3 except row 3 col 1 is
+                <code>O</code> (touches bottom border) → that cell is <strong>safe</strong>.
+              </li>
+              <li>
+                Flood-fill from all border <code>O</code>s: the bottom <code>O</code> at (4,2) in 1-based,
+                i.e. row index 3, col 1 — marks all <code>O</code> connected to border as safe (temporarily
+                <code>'S'</code>).
+              </li>
+              <li>
+                Inner <code>O</code>s in rows 1–2 that are <strong>not</strong> connected to border through
+                <code>O</code> only — e.g. the block in the middle — become <code>'X'</code>.
+              </li>
+              <li>Restore <code>'S'</code> → <code>'O'</code> for escape-linked cells.</li>
+            </ol>
+            <p>
+              The sample explanation: the <code>O</code> at the bottom row can “see” the outside via the
+              bottom edge, so it stays <code>O</code>; enclosed interior <code>O</code>s flip to
+              <code>X</code>.
+            </p>
+          </div>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>[ [X, O, O],
+  [X, O, X],
+  [O, O, O] ]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>(unchanged — no fully surrounded region)</code></pre>
+          </div>
+          <h4 class="notes-subh">Why unchanged</h4>
+          <div class="prose">
+            <p>
+              Every <code>O</code> touches the border or connects through <code>O</code> to the border; no
+              enclosed pocket → nothing to capture.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
+          <p>
+            Complement thinking is easier: mark everything <strong>not</strong> captured (reachable from border)
+            first; flip the rest.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Multi-source BFS from border O</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(NM)</span>
+            </div>
+            <p class="detail">Mark safe region; flip remaining O.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>import java.util.ArrayDeque;
+import java.util.Deque;
+
+public class Solution {
+
+    public void solve(char[][] a) {
+        if (a == null || a.length == 0) {
+            return;
+        }
+        int n = a.length, m = a[0].length;
+        Deque&lt;int[]&gt; q = new ArrayDeque&lt;&gt;();
+
+        <span class="cmt">// Seed BFS from every O on the border — these cells escape capture</span>
+        for (int c = 0; c &lt; m; c++) {
+            if (a[0][c] == 'O') {
+                q.addLast(new int[] {0, c});
+            }
+            if (a[n - 1][c] == 'O') {
+                q.addLast(new int[] {n - 1, c});
+            }
+        }
+        for (int r = 0; r &lt; n; r++) {
+            if (a[r][0] == 'O') {
+                q.addLast(new int[] {r, 0});
+            }
+            if (a[r][m - 1] == 'O') {
+                q.addLast(new int[] {r, m - 1});
+            }
+        }
+
+        int[][] d = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        while (!q.isEmpty()) {
+            int[] cell = q.removeFirst();
+            int r = cell[0], c = cell[1];
+            if (r &lt; 0 || r &gt;= n || c &lt; 0 || c &gt;= m || a[r][c] != 'O') {
+                continue;
+            }
+            a[r][c] = 'S';  <span class="cmt">// temporary mark for “safe”</span>
+            for (int[] t : d) {
+                q.addLast(new int[] {r + t[0], c + t[1]});
+            }
+        }
+
+        for (int r = 0; r &lt; n; r++) {
+            for (int c = 0; c &lt; m; c++) {
+                if (a[r][c] == 'O') {
+                    a[r][c] = 'X';  <span class="cmt">// surrounded O’s → captured</span>
+                } else if (a[r][c] == 'S') {
+                    a[r][c] = 'O';
+                }
+            }
+        }
+    }
+}</code></pre>
+      </section>
+    </div>
+  </body>
+</html>

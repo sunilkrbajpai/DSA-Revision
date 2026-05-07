@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Largest Distance between nodes of a Tree — DSA 4 Day 74</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q6. Largest Distance between nodes of a Tree</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 74</span>
+          <span class="tag">Graphs 3 &amp; DP — Dijkstra, topo, decode, trees</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(N)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(N)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            In a tree, the <strong>longest path</strong> between any two nodes is the <strong>diameter</strong> (count
+            edges). Unique simple path between any two nodes.
+          </li>
+          <li>
+            <strong>Two BFS / two DFS:</strong> from <strong>any</strong> start node, find a farthest node
+            <code>u</code>. From <code>u</code>, BFS/DFS again to a farthest <code>v</code>. The distance
+            <code>u–v</code> is the diameter. (First pass can start at the given root — still works on a tree.)
+          </li>
+          <li>
+            Alternatives: two DFS with depth stacking; or DP computing longest downward paths through each node (rerooting
+            style). The double-BFS trick is the usual “easy to remember” pattern.
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem (full statement)</h2>
+        <div class="prose">
+          <p>
+            Given an <strong>unweighted</strong> rooted tree with <code>N</code> nodes (<code>2 ≤ N ≤ 40000</code>),
+            nodes labeled <code>0 … N − 1</code>.
+          </p>
+          <p>
+            The tree is given as array <code>A</code>: for each <code>i</code> (<code>0 ≤ i &lt; N</code>), there is an
+            undirected edge between <code>i</code> and <code>A[i]</code>, except exactly one index has
+            <code>A[i] = −1</code> — that index is the <strong>root</strong>.
+          </p>
+          <p>
+            The <strong>distance</strong> between two nodes is the number of edges on the path between them. Find the
+            <strong>maximum</strong> such distance (tree diameter).
+          </p>
+          <p><strong>Constraints:</strong> <code>2 ≤ |A| ≤ 40000</code>.</p>
+        </div>
+        <h3 class="notes-subh">Input format</h3>
+        <div class="prose">
+          <p>Single argument: integer array <code>A</code> (parent pointers, root marked by <code>−1</code>).</p>
+        </div>
+        <h3 class="notes-subh">Output format</h3>
+        <div class="prose">
+          <p>Integer — length of the longest path (number of edges).</p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input, output, explanation, dry run)</h2>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [-1, 0]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>1</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run</h4>
+          <div class="prose">
+            <p>Root <code>0</code>, child <code>1</code>. Only pair: distance <code>1</code>.</p>
+          </div>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [-1, 0, 0]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>2</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run</h4>
+          <div class="prose">
+            <p>Root <code>0</code>, children <code>1</code> and <code>2</code>. Longest path <code>1–0–2</code>: two edges → <code>2</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
+          <p>
+            Build undirected adjacency from parent array. Then run the two-farthest-node searches — linear time in
+            <code>N</code>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Two BFS (double sweep)</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">O(N)</span>
+            </div>
+            <p class="detail">Farthest from arbitrary node → then farthest from that node = diameter length.</p>
+          </article>
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Two DFS</h3>
+              <span class="badge badge--tc">O(N)</span>
+            </div>
+            <p class="detail">Same idea; track deepest node each pass.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Queue;
+
+public class Solution {
+
+    public int solve(int[] A) {
+        int n = A.length;
+        if (n &lt;= 1) {
+            return 0;
+        }
+
+        List&lt;List&lt;Integer&gt;&gt; adj = new ArrayList&lt;&gt;();
+        for (int i = 0; i &lt; n; i++) {
+            adj.add(new ArrayList&lt;&gt;());
+        }
+        int root = -1;
+        for (int i = 0; i &lt; n; i++) {
+            if (A[i] == -1) {
+                root = i;
+            } else {
+                adj.get(i).add(A[i]);
+                adj.get(A[i]).add(i);
+            }
+        }
+
+        int u = bfsFarthest(root, n, adj)[0];
+        return bfsFarthest(u, n, adj)[1];
+    }
+
+    <span class="cmt">// returns [ farthestNode, distance from start to farthest ]</span>
+    private static int[] bfsFarthest(int start, int n, List&lt;List&lt;Integer&gt;&gt; adj) {
+        boolean[] vis = new boolean[n];
+        int[] dist = new int[n];
+        Queue&lt;Integer&gt; q = new ArrayDeque&lt;&gt;();
+        vis[start] = true;
+        q.add(start);
+        int far = start;
+        while (!q.isEmpty()) {
+            int x = q.poll();
+            if (dist[x] &gt; dist[far]) {
+                far = x;
+            }
+            for (int y : adj.get(x)) {
+                if (!vis[y]) {
+                    vis[y] = true;
+                    dist[y] = dist[x] + 1;
+                    q.add(y);
+                }
+            }
+        }
+        return new int[] {far, dist[far]};
+    }
+}</code></pre>
+        <p class="rev-note">
+          You can start the first BFS at <code>0</code> or <code>root</code> — in a tree, any fixed start reaches some
+          endpoint of a diameter for the second phase.
+        </p>
+      </section>
+    </div>
+  </body>
+</html>

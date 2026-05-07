@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Day 74 Notes — Graphs 3 &amp; DP (paths, topo, decode, trees)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>DSA 4 — Day 74 revision notes</h1>
+        <div class="hero-meta">
+          <span class="tag">Topic</span>
+          <span class="tag">Graphs 3 &amp; DP — Dijkstra, topo, decode, trees</span>
+        </div>
+      </header>
+
+      <p class="prose" style="margin-bottom: 1.5rem">
+        <strong>Graphs 3</strong> — topological sort (Kahn, lexicographic with a min-heap), single-source shortest paths
+        (Dijkstra, and linear-time ideas when edge weights are only <code>1</code> and <code>2</code>).
+        <strong>DP / strings / trees</strong> — decode ways, subset flip for minimum non-negative sum, perfect
+        palindrome numbers from binary rank, tree diameter with two BFS.
+      </p>
+
+      <section class="section" id="patterns-beginner">
+        <h2>Big ideas (explained simply)</h2>
+
+        <h3 class="notes-subh">Possibility of Finishing</h3>
+        <div class="prose">
+          <p>
+            Build directed edges prerequisite → course. If you can peel every vertex by repeatedly taking
+            indegree-<code>0</code> nodes (Kahn), the graph is a DAG and all courses can be ordered; otherwise a
+            cycle blocks completion.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Dijkstra (SSSP)</h3>
+        <div class="prose">
+          <p>
+            Distances from source <code>C</code>; adjacency both ways for undirected edges. Priority queue on
+            current best distance; skip when popped distance &gt; stored best; relax neighbors. Infinity →
+            <code>−1</code> for unreachable.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Another BFS (weights 1 and 2)</h3>
+        <div class="prose">
+          <p>
+            For <code>O(A + M)</code> when edge weights are only <code>1</code> and <code>2</code>, expand each
+            weight-<code>2</code> edge with a dummy vertex and run BFS, or use Dial’s / a bucket queue. Plain Dijkstra
+            is <code>O((A + M) log A)</code> but still gives the right distance.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Topological sort (lexicographic)</h3>
+        <div class="prose">
+          <p>
+            Kahn with a <strong>min-heap</strong> of indegree-<code>0</code> nodes yields the lexicographically
+            smallest valid order. Fewer than <code>A</code> removals means a cycle → return an empty array.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Ways to Decode</h3>
+        <div class="prose">
+          <p>
+            If the string starts with <code>'0'</code>, there are no valid decodings. Otherwise accumulate: extend by one
+            digit if it forms <code>1…9</code>, or by two digits if they form <code>10…26</code>, modulo
+            <code>10<sup>9</sup>+7</code>.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Flip Array</h3>
+        <div class="prose">
+          <p>
+            Result sum <code>T − 2s</code> with flipped subset sum <code>s</code>. Minimize that sum in
+            <code>[0, ∞)</code> ⇔ maximize <code>s</code> with <code>s ≤ ⌊T/2⌋</code>. Track minimum item count for
+            each achievable sum; pick best <code>s</code> from high to low.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Perfect Numbers</h3>
+        <div class="prose">
+          <p>
+            Index perfect numbers by increasing half-length, lexicographic half; rank <code>A</code> matches
+            <code>(A+1)</code> in binary after the top bit. Left half + reverse(left) gives the palindrome.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Largest distance in a tree</h3>
+        <div class="prose">
+          <p>
+            One endpoint of the diameter is found by BFS/DFS from any node; repeat from that farthest node. The second
+            sweep’s max distance is the answer.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Problems (this day)</h2>
+        <ul class="prose" style="list-style: none; padding: 0; margin: 0">
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day74/possibility-of-finishing.html">Q1. Possibility of Finishing</a>
+            — Kahn / topo feasibility, <code>O(A+M)</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day74/dijkstra.html">Q2. Dijkstra</a>
+            — SSSP, <code>O((A+M) log A)</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day74/another-bfs.html">Q3. Another BFS</a>
+            — SSSP with weights in <code>{1,2}</code>, <code>O(A+M)</code> via expansion + BFS
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day74/topological-sort.html">Q4. Topological Sort</a>
+            — Kahn + min-heap for lexicographic order, <code>O(A log A + M)</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day74/ways-to-decode.html">Q5. Ways to Decode</a>
+            — digit DP, <code>O(n)</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day74/largest-distance-in-tree.html">Q6. Largest Distance between nodes of a Tree</a>
+            — diameter, two BFS, <code>O(N)</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day74/flip-array.html">Q7. Flip Array</a>
+            — subset DP / min flips, <code>O(n · sum)</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day74/perfect-numbers.html">Q8. Perfect Numbers</a>
+            — binary rank → palindrome, <code>O(log A)</code>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </body>
+</html>

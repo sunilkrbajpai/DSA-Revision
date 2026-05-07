@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ways to Decode — DSA 4 Day 74</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q5. Ways to Decode</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 74</span>
+          <span class="tag">Graphs 3 &amp; DP — Dijkstra, topo, decode, trees</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(n)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(1) rolling, or O(n) with full array
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            Mapping <code>'A'…'Z'</code> → <code>1…26</code>. Count ways to split the digit string into valid
+            numbers (each part in <code>1…26</code>, no leading zero unless the token is exactly <code>"10"</code> or
+            <code>"20"</code> style — i.e. digits parsed as integers in range).
+          </li>
+          <li>
+            At position <code>i</code>, ways extend by <strong>one digit</strong> if it is <code>1…9</code>, or by
+            <strong>two digits</strong> if the last two form <code>10…26</code>.
+          </li>
+          <li>
+            <code>dp[i]</code> = ways for prefix of length <code>i</code>; answer <code>dp[n] mod (10<sup>9</sup>+7)</code>.
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem (full statement)</h2>
+        <div class="prose">
+          <p>
+            A message with letters <code>A–Z</code> is encoded to digits using
+            <code>'A'→1, 'B'→2, …, 'Z'→26</code>.
+          </p>
+          <p>
+            Given an encoded string <code>A</code> (digits only), find the <strong>total number of ways</strong> to
+            decode it, <strong>modulo</strong> <code>10<sup>9</sup> + 7</code>.
+          </p>
+          <p><strong>Constraints:</strong> <code>1 ≤ |A| ≤ 10<sup>5</sup></code>.</p>
+        </div>
+        <h3 class="notes-subh">Input format</h3>
+        <div class="prose">
+          <p>Single argument: string <code>A</code> of digits.</p>
+        </div>
+        <h3 class="notes-subh">Output format</h3>
+        <div class="prose">
+          <p>Integer — number of decodings modulo <code>10<sup>9</sup> + 7</code>.</p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input, output, explanation, dry run)</h2>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = "12"</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>2</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run</h4>
+          <div class="prose">
+            <p><code>"12"</code> → split as <code>1|2</code> → <code>AB</code>, or as <code>12</code> → <code>L</code>. Two ways.</p>
+            <p>Prefix length <code>1</code> (<code>"1"</code>): one way. Prefix <code>"12"</code>: add single digit <code>2</code> from previous length <code>1</code>; add double <code>12</code> from length <code>0</code> → <code>1 + 1 = 2</code>.</p>
+          </div>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = "8"</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>1</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run</h4>
+          <div class="prose">
+            <p>Only <code>8</code> → <code>H</code>. One way.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
+          <p>
+            Linear scan with constant transitions → linear DP. Invalid prefixes (e.g. string starting with
+            <code>'0'</code>) yield <code>0</code> ways.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Linear DP</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">O(n) time, O(1) space with rolling</span>
+            </div>
+            <p class="detail">Sum contributions from one-digit and two-digit endings; take everything modulo <code>MOD</code>.</p>
+          </article>
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">DFS + memo</h3>
+              <span class="badge badge--tc">O(n) with memo</span>
+            </div>
+            <p class="detail">Same recurrence; iterative DP avoids recursion depth.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>public class Solution {
+
+    private static final int MOD = 1_000_000_007;
+
+    public int numDecodings(String A) {
+        if (A == null || A.isEmpty() || A.charAt(0) == '0') {
+            return 0;
+        }
+        int n = A.length();
+        long[] dp = new long[n + 1];
+        dp[0] = 1;
+        dp[1] = 1;
+
+        for (int i = 2; i &lt;= n; i++) {
+            int one = A.charAt(i - 1) - '0';
+            int two = (A.charAt(i - 2) - '0') * 10 + one;
+
+            if (one &gt;= 1 &amp;&amp; one &lt;= 9) {
+                dp[i] = (dp[i] + dp[i - 1]) % MOD;
+            }
+            if (two &gt;= 10 &amp;&amp; two &lt;= 26) {
+                dp[i] = (dp[i] + dp[i - 2]) % MOD;
+            }
+        }
+        return (int) dp[n];
+    }
+}</code></pre>
+        <p class="rev-note">
+          Rolling variables: keep only <code>prev2 = dp[i-2]</code> and <code>prev1 = dp[i-1]</code> to drop the
+          array. Same logic after each <code>i</code>.
+        </p>
+      </section>
+    </div>
+  </body>
+</html>

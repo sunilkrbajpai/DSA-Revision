@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flip Array — DSA 4 Day 74</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q7. Flip Array</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 74</span>
+          <span class="tag">Graphs 3 &amp; DP — Dijkstra, topo, decode, trees</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(n · S)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(S)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            Start with all elements positive: sum = <code>T = sum(A)</code>. Flipping <code>a</code> changes the total
+            by <code>−2a</code>, so if the flipped set has value sum <code>s</code>, the result is
+            <code>T − 2s</code>.
+          </li>
+          <li>
+            We need <code>T − 2s ≥ 0</code> and as small as possible → want <code>s</code> as large as possible but
+            <code>s ≤ T/2</code> (i.e. <code>s ≤ floor(T/2)</code> in the integer setup). That is the
+            <strong>best partition</strong> toward a balanced split.
+          </li>
+          <li>
+            Among subset sums <code>≤ ⌊T/2⌋</code>, take the <strong>largest</strong> reachable <code>s</code>;
+            among ways to reach that <code>s</code>, use the <strong>fewest</strong> elements. Classic
+            <strong>0-1 knapsack</strong> on costs = values, <code>dp[j]</code> = min count to hit sum
+            <code>j</code>, iterate backward per item.
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem (full statement)</h2>
+        <div class="prose">
+          <p>
+            Given an array <code>A</code> of <strong>positive</strong> integers, you may <strong>flip the sign</strong>
+            of any subset of elements. The <strong>resulting sum</strong> of all elements (after flips) should be
+            <strong>minimum non-negative</strong> — as close to zero as possible without going negative.
+          </p>
+          <p>
+            Return the <strong>minimum number of elements</strong> whose sign must be flipped to achieve that sum
+            (among all ways that achieve the minimum non-negative sum, prefer the fewest flips).
+          </p>
+          <p>
+            <strong>Constraints:</strong> <code>1 ≤ n ≤ 100</code>; sum of all elements <code>≤ 10<sup>4</sup></code>.
+          </p>
+        </div>
+        <h3 class="notes-subh">Input format</h3>
+        <div class="prose">
+          <p>Single argument: integer array <code>A</code> of positive values.</p>
+        </div>
+        <h3 class="notes-subh">Output format</h3>
+        <div class="prose">
+          <p>Integer — minimum number of flips needed.</p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input, output, explanation, dry run)</h2>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [15, 10, 6]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>1</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run</h4>
+          <div class="prose">
+            <p><code>T = 31</code>, <code>⌊T/2⌋ = 15</code>. Best <code>s ≤ 15</code> from subset sums is <code>15</code>
+            (take <code>15</code> alone) → result <code>31 − 30 = 1</code>. One flip.</p>
+            <p>Flipping <code>10</code> and <code>6</code> gives sum <code>0</code> but needs <strong>two</strong> flips; the problem wants the <strong>minimum non-negative</strong> sum first — that is <code>1</code>, not <code>0</code>.</p>
+          </div>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [14, 10, 4]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>1</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run</h4>
+          <div class="prose">
+            <p><code>T = 28</code>, <code>⌊T/2⌋ = 14</code>. Subset sum <code>14</code> is reachable with one element
+            (flip <code>14</code>) → result <code>0</code>. Flipping <code>10</code> and <code>4</code> also gives
+            <code>0</code> but costs two flips → answer <code>1</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
+          <p>
+            Reformulate as subset-sum toward <code>⌊total/2⌋</code> with each number used at most once; minimize count
+            of items for the best achievable sum.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">DP: min count for each sum (0-1 knapsack)</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">O(n · S)</span>
+            </div>
+            <p class="detail"><code>S = ⌊sum(A)/2⌋</code>. Scan <code>j</code> downward when updating so each value is used once.</p>
+          </article>
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Bitset / meet-in-middle</h3>
+              <span class="badge badge--tc">Alternative</span>
+            </div>
+            <p class="detail">Possible for tiny <code>n</code>; here bounded sum makes plain DP simpler.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>import java.util.Arrays;
+
+public class Solution {
+
+    public int solve(final int[] A) {
+        if (A == null || A.length == 0) {
+            return 0;
+        }
+
+        int total = 0;
+        for (int x : A) {
+            total += x;
+        }
+
+        int target = total / 2;
+        int[] dp = new int[target + 1];
+        Arrays.fill(dp, Integer.MAX_VALUE);
+        dp[0] = 0;
+
+        for (int x : A) {
+            for (int j = target; j &gt;= x; j--) {
+                if (dp[j - x] != Integer.MAX_VALUE) {
+                    dp[j] = Math.min(dp[j], dp[j - x] + 1);
+                }
+            }
+        }
+
+        for (int j = target; j &gt;= 0; j--) {
+            if (dp[j] != Integer.MAX_VALUE) {
+                return dp[j];  <span class="cmt">// largest reachable s ≤ target uses fewest items by DP</span>
+            }
+        }
+        return 0;
+    }
+}</code></pre>
+        <p class="rev-note">
+          Why scan <code>j</code> downward: each array element can contribute at most once to the subset (0-1
+          knapsack).
+        </p>
+      </section>
+    </div>
+  </body>
+</html>

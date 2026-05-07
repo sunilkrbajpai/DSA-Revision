@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Construction Cost — DSA 4 Day 73</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q3. Construction Cost</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 73</span>
+          <span class="tag">Graphs 2: BFS &amp; MST</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(C log C)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(A)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            “Connect all centers and reach center <code>1</code> from every other node” on an
+            <strong>undirected</strong> road network means the graph must be <span class="rev-hl"
+              >connected</span>; minimum cost = <strong>MST</strong> total weight.
+          </li>
+          <li>
+            <strong>Kruskal + DSU</strong> (same as Q1), but return sum <strong>mod</strong>
+            <code>10<sup>9</sup>+7</code>; add with <code>long</code> and mod after each addition.
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem (full statement)</h2>
+        <div class="prose">
+          <p>
+            Flipkart has <code>A</code> local distribution centers. Each possible road has a
+            <strong>construction cost</strong> (edge weight). You may build a subset of roads. The
+            <strong>total cost</strong> is the sum of weights of built roads.
+          </p>
+          <p>
+            You need the <strong>minimum</strong> total cost such that <strong>every</strong> distribution
+            center is connected by roads and <strong>every center can be reached from center
+            <code>1</code></strong> (for a connected undirected network, that is equivalent to “the whole
+            graph is one connected component”).
+          </p>
+          <p>
+            <strong>Return the answer modulo</strong> <code>1_000_000_007</code> because the sum can be
+            large.
+          </p>
+          <p>
+            <strong>Constraints:</strong> <code>1 ≤ A ≤ 10<sup>5</sup></code>,
+            <code>0 ≤ C ≤ 10<sup>5</sup></code> (number of possible roads in <code>B</code>);
+            <code>1 ≤ B[i][0], B[i][1] ≤ A</code>; <code>1 ≤ B[i][2] ≤ 10<sup>9</sup></code>.
+          </p>
+        </div>
+        <h3 class="notes-subh">Input format</h3>
+        <div class="prose">
+          <ul>
+            <li>First argument: integer <code>A</code> — number of centers (nodes <code>1…A</code>).</li>
+            <li>Second argument: 2D array <code>B</code> of size <code>C×3</code> — each row
+            <code>[u, v, cost]</code> for an undirected road between <code>u</code> and <code>v</code>.</li>
+          </ul>
+        </div>
+        <h3 class="notes-subh">Output format</h3>
+        <div class="prose">
+          <p>Integer: minimum total construction cost, <strong>mod</strong> <code>10<sup>9</sup>+7</code>.</p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input, output, explanation, dry run)</h2>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = 3
+B = [ [1,2,14], [2,3,7], [3,1,2] ]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>9</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run (Kruskal)</h4>
+          <div class="prose">
+            <p>Sort edges by cost:</p>
+            <ol>
+              <li><code>(3,1,2)</code> — take, cost <code>2</code>. Components <code>{1,3}, {2}</code>.</li>
+              <li><code>(2,3,7)</code> — connects <code>2</code> to <code>3</code> → take, cost <code>2+7=9</code>.</li>
+              <li>Tree has <code>3−1=2</code> edges; all nodes connected. Edge <code>(1,2,14)</code> skipped.</li>
+            </ol>
+            <p>MST sum <code>9</code>; mod is still <strong>9</strong>.</p>
+          </div>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = 3
+B = [ [1,2,20], [2,3,17] ]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>37</code></pre>
+          </div>
+          <h4 class="notes-subh">Explanation</h4>
+          <div class="prose">
+            <p>
+              Only two roads exist; both are needed to connect <code>1–2–3</code>. Total
+              <code>20+17=37</code>. No cheaper alternative.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
+          <p>
+            Connected graph + minimize sum of edge weights + use exactly <code>A−1</code> edges in the
+            optimal solution ⇒ <strong>MST</strong>. Modulo applies to the final accumulation path you choose
+            (mod after each add avoids overflow in Java).
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Try all subsets of edges</h3>
+              <span class="badge badge--tc">Exponential</span>
+            </div>
+            <p class="detail">Impossible for <code>C ~ 10<sup>5</sup></code>.</p>
+          </article>
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Kruskal MST + DSU</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(C log C)</span>
+            </div>
+            <p class="detail">Same as Commutable Islands; add modular arithmetic.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>import java.util.Arrays;
+import java.util.Comparator;
+
+public class Solution {
+
+    private int[] parent;
+
+    public int solve(int A, int[][] B) {
+        final int MOD = 1_000_000_007;
+        if (A == 1) {
+            return 0;
+        }
+
+        parent = new int[A + 1];
+        for (int i = 1; i &lt;= A; i++) {
+            parent[i] = i;
+        }
+
+        Arrays.sort(B, Comparator.comparingInt(e -&gt; e[2]));
+
+        long total = 0;
+        int edges = 0;
+        for (int[] e : B) {
+            int u = e[0], v = e[1], w = e[2];
+            if (find(u) != find(v)) {
+                union(u, v);
+                total = (total + w) % MOD;  <span class="cmt">// mod each step keeps sum bounded</span>
+                edges++;
+                if (edges == A - 1) {
+                    break;
+                }
+            }
+        }
+        return (int) total;
+    }
+
+    private int find(int i) {
+        if (parent[i] == i) {
+            return i;
+        }
+        return parent[i] = find(parent[i]);
+    }
+
+    private void union(int i, int j) {
+        int ri = find(i), rj = find(j);
+        if (ri != rj) {
+            parent[ri] = rj;
+        }
+    }
+}</code></pre>
+      </section>
+    </div>
+  </body>
+</html>

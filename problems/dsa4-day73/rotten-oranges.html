@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rotten Oranges — DSA 4 Day 73</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q2. Rotten Oranges</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 73</span>
+          <span class="tag">Graphs 2: BFS &amp; MST</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(N · M)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(N · M)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            Grid: <code>0</code> empty, <code>1</code> fresh, <code>2</code> rotten. Each minute, rotten spreads
+            to <span class="rev-hl">4-directional</span> neighbors that are fresh.
+          </li>
+          <li>
+            <strong>Multi-source BFS:</strong> enqueue all rotten cells first (minute <code>0</code>). Process
+            the queue in <strong>layers</strong>: one layer = one minute of simultaneous spread.
+          </li>
+          <li>
+            Track <code>freshCount</code>. If it is <code>0</code> after simulation and there were fresh at
+            start, return minutes; if any fresh remain, return <code>−1</code>. If no fresh at start,
+            return <code>0</code>.
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem (full statement)</h2>
+        <div class="prose">
+          <p>
+            Given an integer matrix <code>A</code> of size <code>N × M</code>. Each cell is:
+            <code>0</code> = empty, <code>1</code> = fresh orange, <code>2</code> = rotten orange.
+          </p>
+          <p>
+            <strong>Every minute</strong>, every fresh orange that is <strong>4-adjacent</strong> (up, down,
+            left, right — no diagonals) to at least one rotten orange becomes rotten. All such infections in
+            the same minute happen <strong>simultaneously</strong>.
+          </p>
+          <p>
+            Return the <strong>minimum number of minutes</strong> until no cell contains a fresh orange
+            (<code>1</code>). If some fresh orange can <strong>never</strong> rot (isolated by empty cells),
+            return <code>−1</code>. Multi-test: avoid leaking global state between runs.
+          </p>
+          <p><strong>Constraints:</strong> <code>1 ≤ N, M ≤ 1000</code>; <code>0 ≤ A[i][j] ≤ 2</code>.</p>
+        </div>
+        <h3 class="notes-subh">Input format</h3>
+        <div class="prose">
+          <p>Single argument: the matrix <code>A</code> (<code>N</code> rows, <code>M</code> columns).</p>
+        </div>
+        <h3 class="notes-subh">Output format</h3>
+        <div class="prose">
+          <p>
+            One integer: minimum minutes until no fresh oranges remain, or <code>−1</code> if impossible.
+          </p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input, output, explanation, dry run)</h2>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [ [2,1,1],
+      [1,1,0],
+      [0,1,1] ]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>4</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run (minute by minute)</h4>
+          <div class="prose">
+            <p><strong>Minute 0</strong> — start:</p>
+            <pre class="io-pre"><code>2 1 1
+1 1 0
+0 1 1</code></pre>
+            <p>
+              <strong>Minute 1</strong> — rot spreads from all current <code>2</code>s to touching
+              <code>1</code>s (four neighbors):
+            </p>
+            <pre class="io-pre"><code>2 2 1
+2 1 0
+0 1 1</code></pre>
+            <p><strong>Minute 2:</strong></p>
+            <pre class="io-pre"><code>2 2 2
+2 2 0
+0 1 1</code></pre>
+            <p><strong>Minute 3:</strong></p>
+            <pre class="io-pre"><code>2 2 2
+2 2 0
+0 2 1</code></pre>
+            <p><strong>Minute 4:</strong> last fresh becomes rotten.</p>
+            <pre class="io-pre"><code>2 2 2
+2 2 0
+0 2 2</code></pre>
+            <p>Answer <strong>4</strong>.</p>
+          </div>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [ [2,1,1],
+      [0,1,1],
+      [1,0,1] ]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>-1</code></pre>
+          </div>
+          <h4 class="notes-subh">Why −1</h4>
+          <div class="prose">
+            <p>
+              The fresh orange at <strong>row 2, column 0</strong> (0-based index <code>[1][0]</code>) is only
+              adjacent to empty (<code>0</code>) and other cells — no path of 4-neighbors through fresh cells
+              connects it to the rotten component without crossing empties that block infection to it forever.
+              That isolated fresh never becomes rotten → return <strong>−1</strong>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
+          <p>
+            This is unweighted shortest “time to reach all nodes” from multiple sources — BFS level-by-layer
+            matches one minute per wave. Track remaining fresh count to detect impossibility.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Multi-source BFS (layered)</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(NM) · SC O(NM)</span>
+            </div>
+            <p class="detail">Queue holds frontier; process <code>queue.size()</code> per minute.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>import java.util.ArrayDeque;
+import java.util.Deque;
+
+public class Solution {
+
+    public int solve(int[][] A) {
+        if (A == null || A.length == 0 || A[0].length == 0) {
+            return 0;
+        }
+
+        int n = A.length;
+        int m = A[0].length;
+        Deque&lt;int[]&gt; q = new ArrayDeque&lt;&gt;();
+        int fresh = 0;
+
+        for (int r = 0; r &lt; n; r++) {
+            for (int c = 0; c &lt; m; c++) {
+                if (A[r][c] == 2) {
+                    q.addLast(new int[] {r, c});  <span class="cmt">// all rot sources for minute 0</span>
+                } else if (A[r][c] == 1) {
+                    fresh++;
+                }
+            }
+        }
+        if (fresh == 0) {
+            return 0;  <span class="cmt">// nothing to rot</span>
+        }
+
+        int[][] dir = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        int minutes = 0;
+
+        <span class="cmt">// Each outer iteration = one minute; inner loop only expands current frontier</span>
+        while (!q.isEmpty() &amp;&amp; fresh &gt; 0) {
+            int sz = q.size();
+            for (int i = 0; i &lt; sz; i++) {
+                int[] cell = q.removeFirst();
+                int r = cell[0], c = cell[1];
+                for (int[] d : dir) {
+                    int nr = r + d[0], nc = c + d[1];
+                    if (nr &gt;= 0 &amp;&amp; nr &lt; n &amp;&amp; nc &gt;= 0 &amp;&amp; nc &lt; m &amp;&amp; A[nr][nc] == 1) {
+                        A[nr][nc] = 2;
+                        fresh--;
+                        q.addLast(new int[] {nr, nc});  <span class="cmt">// rots next minute onward</span>
+                    }
+                }
+            }
+            minutes++;
+        }
+        return fresh == 0 ? minutes : -1;
+    }
+}</code></pre>
+      </section>
+    </div>
+  </body>
+</html>

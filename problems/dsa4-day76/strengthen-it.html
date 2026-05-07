@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Strengthen It — DSA 4 Day 76</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q5. Strengthen It</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 76</span>
+          <span class="tag">Lab Session on Interview Problems 3</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(A + |B| · α(A) + K log K)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(A)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            <strong>Strength</strong> of a connected component = number of <strong>edges</strong> inside it. You may add
+            at most <code>C</code> new edges (no self-loops, no duplicate undirected pairs).
+          </li>
+          <li>
+            A component with <code>V</code> vertices can have at most <code>V(V − 1)/2</code> edges (simple complete
+            graph).
+          </li>
+          <li>
+            <strong>Greedy:</strong> repeatedly merge the two components with the <strong>largest vertex counts</strong>
+            (each merge costs one new edge). Then pour any remaining budget into the component with the most room (largest
+            clique capacity), or take the best achievable strength across leftover pieces if budget runs out mid-merge.
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem (full statement)</h2>
+        <div class="prose">
+          <p>
+            Undirected graph on <code>A</code> nodes (labeled <code>1…A</code>), edge list <code>B</code>. The
+            <strong>strength</strong> of a connected component is how many edges lie inside that component.
+          </p>
+          <p>
+            You may add at most <code>C</code> new edges (no self-loop, no duplicate). Maximize the
+            <strong>largest</strong> strength among all components after additions.
+          </p>
+          <p>
+            <strong>Constraints:</strong> <code>1 ≤ A ≤ 10<sup>4</sup></code>;
+            <code>|B| ≤ A(A−1)/2</code>; <code>0 ≤ C ≤ 10<sup>9</sup></code>.
+          </p>
+        </div>
+        <h3 class="notes-subh">Input format</h3>
+        <div class="prose">
+          <ul>
+            <li>Integer <code>A</code> — number of nodes.</li>
+            <li>Matrix <code>B</code> — <code>|B| × 2</code>, each row an undirected edge.</li>
+            <li>Integer <code>C</code> — budget of extra edges.</li>
+          </ul>
+        </div>
+        <h3 class="notes-subh">Output format</h3>
+        <div class="prose">
+          <p>Integer — maximum achievable strength (edge count in some connected component).</p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input, output, explanation, dry run)</h2>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = 7
+B = [ [1,2], [2,3], [3,1], [4,5], [5,6], [6,4] ]
+C = 1</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>7</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run</h4>
+          <div class="prose">
+            <p>
+              Two triangles plus an isolated vertex; three components. With one new edge, merge the two triangles (e.g.
+              <code>1–4</code>): one component has <code>3 + 3 + 1 = 7</code> edges; best strength <code>7</code>.
+            </p>
+          </div>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = 5
+B = [ [1,2], [2,3], [4,5] ]
+C = 0</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>2</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run</h4>
+          <div class="prose">
+            <p>
+              Two components; cannot add edges. Strengths <code>2</code> (path on <code>1–2–3</code>) and
+              <code>1</code>. Answer <code>2</code>.
+            </p>
+          </div>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 3</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = 6
+B = [ [1,2], [1,3], [4,5] ]
+C = 10000</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>15</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run</h4>
+          <div class="prose">
+            <p>
+              Three components; enough budget to connect everything and saturate to <code>K<sub>6</sub></code>:
+              <code>6×5/2 = 15</code> edges (only <code>12</code> new edges are needed beyond the initial <code>3</code>).
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
+          <p>
+            DSU reveals components <code>(V, E)</code>. Merging grows the candidate clique size; filling adds edges until
+            the component is complete or budget ends.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">DSU + greedy merge + fill</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">O(A log A)</span>
+            </div>
+            <p class="detail">Priority queue on vertex count; evaluate best strength with leftover budget.</p>
+          </article>
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Closed form only</h3>
+              <span class="badge badge--tc">Fragile</span>
+            </div>
+            <p class="detail">Special cases (single CC, full budget) simplify; general case needs the merge simulation.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.PriorityQueue;
+
+public class Solution {
+
+    public int solve(int A, ArrayList&lt;ArrayList&lt;Integer&gt;&gt; B, long C) {
+        int[] p = new int[A + 1];
+        for (int i = 1; i &lt;= A; i++) {
+            p[i] = i;
+        }
+
+        for (ArrayList&lt;Integer&gt; e : B) {
+            union(p, e.get(0), e.get(1));
+        }
+
+        int[] verts = new int[A + 1];
+        int[] ec = new int[A + 1];
+        for (int i = 1; i &lt;= A; i++) {
+            verts[find(p, i)]++;
+        }
+        for (ArrayList&lt;Integer&gt; e : B) {
+            ec[find(p, e.get(0))]++;
+        }
+
+        PriorityQueue&lt;long[]&gt; pq = new PriorityQueue&lt;&gt;(Comparator.comparingLong((long[] a) -&gt; -a[0]));
+        for (int i = 1; i &lt;= A; i++) {
+            if (find(p, i) == i) {
+                pq.offer(new long[] {verts[i], ec[i]});
+            }
+        }
+
+        long rem = C;
+        while (pq.size() &gt; 1 &amp;&amp; rem &gt; 0) {
+            long[] a = pq.poll();
+            long[] b = pq.poll();
+            long nv = a[0] + b[0];
+            long ne = a[1] + b[1] + 1;
+            rem--;
+            pq.offer(new long[] {nv, ne});
+        }
+
+        long best = 0;
+        for (long[] c : pq) {
+            long v = c[0], e = c[1];
+            long cap = v * (v - 1) / 2;
+            long gap = cap - e;
+            best = Math.max(best, e + Math.min(rem, gap));
+        }
+        return (int) best;
+    }
+
+    private static int find(int[] p, int x) {
+        if (p[x] != x) {
+            p[x] = find(p, p[x]);
+        }
+        return p[x];
+    }
+
+    private static void union(int[] p, int a, int b) {
+        a = find(p, a);
+        b = find(p, b);
+        if (a != b) {
+            p[a] = b;
+        }
+    }
+}</code></pre>
+        <p class="rev-note">
+          Use <code>long</code> for <code>C</code> and capacity arithmetic. If your scaffold passes <code>C</code> as
+          <code>int</code>, widen when <code>C</code> approaches <code>10<sup>9</sup></code>.
+        </p>
+      </section>
+    </div>
+  </body>
+</html>

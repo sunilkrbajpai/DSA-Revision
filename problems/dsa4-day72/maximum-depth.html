@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Maximum Depth — DSA 4 Day 72</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q5. Maximum Depth</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 72</span>
+          <span class="tag">Graphs 1: Introduction, DFS &amp; Cycle Detection</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(A log A + Q log A) (sort + queries)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(A)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            Tree on <code>A</code> nodes, root <code>1</code>, level/depth of root = <code>0</code>. Node
+            <code>k</code> has value <code>D[k−1]</code>.
+          </li>
+          <li>
+            For each query <code>(L, X)</code>, use level <code>L mod (maxDepth + 1)</code> (wraps on the
+            height range). Among all nodes at that level, find the <span class="rev-hl">smallest value that is
+            still ≥ X</span>; if none, <code>−1</code>.
+          </li>
+          <li>
+            <strong>BFS</strong> from the root groups nodes by level. Sort the value list at each level, then
+            for each query run <strong>binary search</strong> (first value <code>≥ X</code>).
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem (full statement)</h2>
+        <div class="prose">
+          <p>
+            Tree with <code>A</code> nodes labeled <code>1…A</code>; node <code>1</code> is the root.
+            <strong>Level and depth of the root are 0.</strong> Undirected edges <code>B[i]</code> —
+            <code>C[i]</code> for <code>i = 0 … A−2</code>.
+          </p>
+          <p>
+            <code>D[i]</code> is the value stored at node <code>i+1</code>. There are <code>Q</code> queries:
+            for query <code>i</code>, <code>E[i] = L</code> and <code>F[i] = X</code>. Consider all nodes whose
+            level equals <code>L mod (maxDepth + 1)</code> (where <code>maxDepth</code> is the maximum depth in the
+            tree). Among those nodes, find the <strong>smallest value</strong> that is still <strong>≥
+            X</strong>. If every value on that level is <code>&lt; X</code>, answer <code>−1</code>.
+          </p>
+          <p>
+            <strong>Constraints:</strong> <code>2 ≤ A, Q ≤ 10<sup>5</sup></code>;
+            <code>1 ≤ B[i], C[i] ≤ A</code>; <code>1 ≤ D[i], E[i], F[i] ≤ 10<sup>6</sup></code>.
+          </p>
+        </div>
+        <h3 class="notes-subh">Input format</h3>
+        <div class="prose">
+          <p>
+            Arguments in order: <code>A</code>; arrays <code>B</code>, <code>C</code> (tree edges);
+            <code>D</code> (values); <code>E</code> (levels <code>L</code>); <code>F</code> (thresholds
+            <code>X</code>).
+          </p>
+        </div>
+        <h3 class="notes-subh">Output format</h3>
+        <div class="prose">
+          <p>Integer array of length <code>Q</code> — one answer per query.</p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input, output, explanation, dry run)</h2>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = 5
+B = [1, 4, 3, 1]
+C = [5, 2, 4, 4]
+D = [7, 38, 27, 37, 1]
+E = [1, 1, 2]
+F = [32, 18, 26]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>[37, 37, 27]</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run (query by query)</h4>
+          <div class="prose">
+            <p>
+              BFS from root gives levels. Let max depth be <code>Dmax</code>. For each query use level
+              <code>L mod (Dmax+1)</code>.
+            </p>
+            <ul>
+              <li>
+                <strong>Query 1:</strong> <code>L=1</code>, <code>X=32</code>. Nodes at level 1 have values
+                <code>1</code> (node 5) and <code>37</code> (node 4). Sorted values <code>[1, 37]</code>.
+                Smallest <code>≥ 32</code> is <strong>37</strong>.
+              </li>
+              <li>
+                <strong>Query 2:</strong> same level, <code>X=18</code> → smallest <code>≥ 18</code> still
+                <strong>37</strong> (actually check sorted list: first <code>≥18</code> is <code>37</code>).
+              </li>
+              <li>
+                <strong>Query 3:</strong> level <code>2 mod …</code>, <code>X=26</code> → answer
+                <strong>27</strong> from the diagram in the original explanation.
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = 3
+B = [1, 2]
+C = [3, 1]
+D = [7, 15, 27]
+E = [1, 10, 1]
+F = [29, 6, 26]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>[-1, 7, 27]</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run</h4>
+          <div class="prose">
+            <p>
+              Small tree: root value <code>7</code>, children <code>15</code> and <code>27</code>. Max depth
+              <code>1</code>, so <code>maxDepth+1 = 2</code>.
+            </p>
+            <ul>
+              <li>
+                Query <code>L=1, X=29</code>: level 1 values <code>15, 27</code> — both <code>&lt; 29</code> →
+                <strong>−1</strong>.
+              </li>
+              <li>
+                Query <code>L=10</code>: <code>10 mod 2 = 0</code> → root level, value <code>7 ≥ 6</code> →
+                <strong>7</strong>.
+              </li>
+              <li>
+                Query <code>L=1, X=26</code>: level 1 → <strong>27</strong>.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
+          <p>
+            Level is BFS distance from root <code>1</code>. The modulo wraps levels on finite-depth trees so you
+            always query a valid level index. Sort values per level once; each query is binary search for smallest
+            value <code>≥ X</code>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">BFS levels + sorted lists + binary search</h3>
+              <span class="badge badge--best">Recommended</span>
+            </div>
+            <p class="detail">Offline grouping by level; each query is one lower-bound on a sorted array.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Deque;
+import java.util.List;
+
+public class Solution {
+
+    public int[] solve(int A, int[] B, int[] C, int[] D, int[] E, int[] F) {
+        <span class="cmt">// Undirected tree; BFS from root 1 recovers level = distance from root</span>
+        List&lt;List&lt;Integer&gt;&gt; adj = new ArrayList&lt;&gt;();
+        for (int i = 0; i &lt;= A; i++) {
+            adj.add(new ArrayList&lt;&gt;());
+        }
+        for (int i = 0; i &lt; B.length; i++) {
+            int u = B[i];
+            int v = C[i];
+            adj.get(u).add(v);
+            adj.get(v).add(u);
+        }
+
+        List&lt;List&lt;Integer&gt;&gt; levelValues = new ArrayList&lt;&gt;();
+        boolean[] visited = new boolean[A + 1];
+        Deque&lt;Integer&gt; q = new ArrayDeque&lt;&gt;();
+        q.addLast(1);
+        visited[1] = true;
+
+        while (!q.isEmpty()) {
+            int sz = q.size();
+            List&lt;Integer&gt; level = new ArrayList&lt;&gt;();
+            for (int t = 0; t &lt; sz; t++) {
+                int node = q.removeFirst();
+                level.add(D[node - 1]);  <span class="cmt">// value of this node (D is 0-based by node id-1)</span>
+                for (int nb : adj.get(node)) {
+                    if (!visited[nb]) {
+                        visited[nb] = true;
+                        q.addLast(nb);
+                    }
+                }
+            }
+            Collections.sort(level);  <span class="cmt">// so we can binary search for “smallest ≥ X”</span>
+            levelValues.add(level);
+        }
+
+        int maxDepth = levelValues.size() - 1;  <span class="cmt">// root = level 0</span>
+        int[] result = new int[E.length];
+        for (int i = 0; i &lt; E.length; i++) {
+            int targetLevel = E[i] % (maxDepth + 1);
+            int x = F[i];
+            List&lt;Integer&gt; vals = levelValues.get(targetLevel);
+
+            <span class="cmt">// Lower bound: first index with vals[idx] &gt;= x; that value is the smallest valid answer</span>
+            int lo = 0, hi = vals.size() - 1;
+            int answer = -1;
+            while (lo &lt;= hi) {
+                int mid = lo + (hi - lo) / 2;
+                if (vals.get(mid) &gt;= x) {
+                    answer = vals.get(mid);
+                    hi = mid - 1;  <span class="cmt">// try to find a smaller (but still &gt;= x) value to the left</span>
+                } else {
+                    lo = mid + 1;
+                }
+            }
+            result[i] = answer;
+        }
+        return result;
+    }
+}</code></pre>
+      </section>
+    </div>
+  </body>
+</html>

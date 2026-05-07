@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Day 76 Notes — Lab Session on Interview Problems 3</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>DSA 4 — Day 76 revision notes</h1>
+        <div class="hero-meta">
+          <span class="tag">Topic</span>
+          <span class="tag">Lab Session on Interview Problems 3</span>
+        </div>
+      </header>
+
+      <p class="prose" style="margin-bottom: 1.5rem">
+        <strong>Valid path</strong> — on an integer grid inside a rectangle, mark cells that lie on or inside any
+        circle (squared distance ≤ <code>R²</code>), then 8-way BFS from <code>(0,0)</code> to <code>(x,y)</code>.
+        <strong>Magical Bridge</strong> — from plank <code>i</code>, one step to <code>i+1</code> or
+        <code>i+A[i]</code>; BFS on positions <code>0…N</code> with exit at <code>N</code>.
+        <strong>Minimum number of squares</strong> — <code>dp[s] = 1 + min over i of dp[s − i²]</code>.
+        <strong>Bob and Chocolates</strong> — 0-1 knapsack: price = weight, sweetness = value, answer
+        <code>max(dp[0…A])</code>.
+        <strong>Strengthen It</strong> — DSU for <code>(V, E)</code> per component; merge largest-<code>V</code> pairs,
+        then fill up to <code>V(V−1)/2</code> with remaining budget.
+      </p>
+
+      <section class="section" id="patterns-beginner">
+        <h2>Big ideas (explained simply)</h2>
+
+        <h3 class="notes-subh">Valid Path</h3>
+        <div class="prose">
+          <p>
+            “Touching” a circle includes the boundary, so use <code>≤ R²</code> for integer coordinates. If the start
+            or goal is blocked, return <code>NO</code> immediately.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Magical Bridge</h3>
+        <div class="prose">
+          <p>
+            Unweighted shortest path: each move costs one step. Model exit as state <code>N</code>; from
+            <code>i &lt; N</code>, relax <code>i+1</code> and <code>min(i + A[i], N)</code>.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Minimum Number of Squares</h3>
+        <div class="prose">
+          <p>
+            Classic coin-change style DP where “coins” are perfect squares <code>1, 4, 9, …</code> up to
+            <code>A</code>; minimize the number of coins to sum to <code>A</code>.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Bob and Chocolates</h3>
+        <div class="prose">
+          <p>
+            Each chocolate once, maximize sweetness under budget <code>A</code>. Iterate <code>w</code> from
+            <code>A</code> down to <code>B[i]</code>; after all items, maximum sweetness may use less than full budget so
+            take <code>max</code> over <code>dp[0…A]</code>.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Strengthen It</h3>
+        <div class="prose">
+          <p>
+            Greedy merges maximize vertex mass so more edges can eventually fit inside one component; leftover
+            <code>C</code> tops up toward the complete graph on that blob.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Problems (this day)</h2>
+        <ul class="prose" style="list-style: none; padding: 0; margin: 0">
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day76/valid-path.html">Q1. Valid Path</a>
+            — grid BFS, circles, <code>O(xy · n)</code> to mark + <code>O(xy)</code> search
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day76/magical-bridge.html">Q2. Magical Bridge</a>
+            — BFS on planks + exit, <code>O(N)</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day76/minimum-number-of-squares.html">Q3. Minimum Number of Squares</a>
+            — DP on sum of squares, <code>O(A√A)</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day76/bob-and-chocolates.html">Q4. Bob and Chocolates</a>
+            — 0-1 knapsack, <code>O(N · A)</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day76/strengthen-it.html">Q5. Strengthen It</a>
+            — DSU + greedy merge + fill, <code>O(A log A)</code>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </body>
+</html>

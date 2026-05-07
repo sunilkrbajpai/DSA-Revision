@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Valid Path — DSA 4 Day 76</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q1. Valid Path</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 76</span>
+          <span class="tag">Lab Session on Interview Problems 3</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O((x+1)(y+1) · (N + 1))
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O((x+1)(y+1))
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            Lattice points <code>(i, j)</code> with integers <code>0 ≤ i ≤ x</code>,
+            <code>0 ≤ j ≤ y</code>. Moves are <strong>8-connected</strong> (orthogonal + diagonal).
+          </li>
+          <li>
+            A cell is <strong>blocked</strong> if its Euclidean distance to some circle center is
+            <strong>≤ R</strong> (inside or on the boundary — “touching” counts). Use squared distances:
+            <code>(i − cx)² + (j − cy)² ≤ R²</code>.
+          </li>
+          <li>
+            Build blocked grid (or test on the fly), then <strong>BFS/DFS</strong> from <code>(0, 0)</code> to
+            <code>(x, y)</code>. If start or goal is blocked → <code>NO</code>.
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem (full statement)</h2>
+        <div class="prose">
+          <p>
+            Axis-aligned rectangle with corners <code>(0, 0)</code> and <code>(x, y)</code>. There are
+            <code>N</code> circles of radius <code>R</code>; centers lie inside the rectangle.
+          </p>
+          <p>
+            Move from <code>(0, 0)</code> to <code>(x, y)</code> stepping only between <strong>8-neighbour</strong>
+            lattice cells, never leaving the rectangle, and <strong>never touching</strong> any circle (no lattice point
+            may lie on or inside a circle).
+          </p>
+          <p>
+            Return <code>"YES"</code> if such a path exists, else <code>"NO"</code>.
+          </p>
+          <p>
+            <strong>Constraints:</strong> <code>0 ≤ x, y, R ≤ 100</code>; <code>1 ≤ N ≤ 1000</code>; centers are valid
+            points in the grid.
+          </p>
+        </div>
+        <h3 class="notes-subh">Input format</h3>
+        <div class="prose">
+          <ol>
+            <li>Integer <code>x</code> (right bound).</li>
+            <li>Integer <code>y</code> (top bound).</li>
+            <li>Integer <code>N</code> — number of circles.</li>
+            <li>Integer <code>R</code> — common radius.</li>
+            <li>Array of length <code>N</code>: x-coordinates of centers.</li>
+            <li>Array of length <code>N</code>: y-coordinates of centers.</li>
+          </ol>
+        </div>
+        <h3 class="notes-subh">Output format</h3>
+        <div class="prose">
+          <p>String: <code>YES</code> or <code>NO</code>.</p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input, output, explanation, dry run)</h2>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>x = 2, y = 3, N = 1, R = 1
+centers: (2, 3)</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>NO</code></pre>
+          </div>
+          <h4 class="notes-subh">Why</h4>
+          <div class="prose">
+            <p>
+              The destination <code>(2, 3)</code> is the center of the only circle, so that point lies inside the disk
+              and cannot be used — no valid path to the target.
+            </p>
+          </div>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>x = 3, y = 3, N = 1, R = 1
+centers: (0, 3)</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>YES</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run</h4>
+          <div class="prose">
+            <p>
+              The obstacle sits near the top-left; a path can stay along the bottom and right, e.g.
+              <code>(0,0) → (1,0) → … → (3,0) → (3,1) → (3,2) → (3,3)</code>, avoiding all blocked cells.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
+          <p>
+            With <code>x, y ≤ 100</code>, the grid is at most <code>101 × 101</code> — explicit graph search is enough.
+            (Some solutions model circle–wall “blocking” with union–find; not required at this size.)
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Mark blocked cells + BFS</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">O(xyN) precompute, O(xy) BFS</span>
+            </div>
+            <p class="detail">Integer grid, 8 edges; each cell checked against all circle inequalities.</p>
+          </article>
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Union–find of obstacles / boundaries</h3>
+              <span class="badge badge--tc">Heavier</span>
+            </div>
+            <p class="detail">Used when discretization is coarser; overkill for small <code>x, y</code>.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>import java.util.ArrayDeque;
+import java.util.Deque;
+
+public class Solution {
+
+    private static final int[][] DIRS =
+            {{-1, -1}, {-1, 0}, {-1, 1}, {0, -1}, {0, 1}, {1, -1}, {1, 0}, {1, 1}};
+
+    <span class="cmt">// A = x, B = y, C = N, D = R, E = center x’s, F = center y’s (InterviewBit argument order)</span>
+    public String solve(int A, int B, int C, int D, int[] E, int[] F) {
+        int x = A, y = B, n = C, r = D;
+        long r2 = (long) r * r;
+
+        boolean[][] blocked = new boolean[x + 1][y + 1];
+        for (int i = 0; i &lt;= x; i++) {
+            for (int j = 0; j &lt;= y; j++) {
+                for (int k = 0; k &lt; n; k++) {
+                    long dx = i - E[k], dy = j - F[k];
+                    if (dx * dx + dy * dy &lt;= r2) {
+                        blocked[i][j] = true;
+                        break;
+                    }
+                }
+            }
+        }
+        if (blocked[0][0] || blocked[x][y]) {
+            return "NO";
+        }
+
+        boolean[][] vis = new boolean[x + 1][y + 1];
+        Deque&lt;int[]&gt; q = new ArrayDeque&lt;&gt;();
+        vis[0][0] = true;
+        q.addLast(new int[] {0, 0});
+
+        while (!q.isEmpty()) {
+            int[] c = q.removeFirst();
+            if (c[0] == x &amp;&amp; c[1] == y) {
+                return "YES";
+            }
+            for (int[] d : DIRS) {
+                int ni = c[0] + d[0], nj = c[1] + d[1];
+                if (ni &gt;= 0 &amp;&amp; ni &lt;= x &amp;&amp; nj &gt;= 0 &amp;&amp; nj &lt;= y
+                        &amp;&amp; !blocked[ni][nj] &amp;&amp; !vis[ni][nj]) {
+                    vis[ni][nj] = true;
+                    q.addLast(new int[] {ni, nj});
+                }
+            }
+        }
+        return "NO";
+    }
+}</code></pre>
+      </section>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Minimum Number of Squares — DSA 4 Day 76</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q3. Minimum Number of Squares</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 76</span>
+          <span class="tag">Lab Session on Interview Problems 3</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(A√A)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(A)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            Want the <strong>fewest</strong> perfect squares (of positive integers) whose <strong>sum</strong> is
+            <code>A</code>. Each term is <code>k²</code> for <code>k ≥ 1</code>.
+          </li>
+          <li>
+            <code>dp[s]</code> = minimum count to represent <code>s</code> as a sum of squares. Transition: try last
+            square <code>i²</code> with <code>1 ≤ i ≤ √s</code>, so
+            <code>dp[s] = min_i (1 + dp[s − i²])</code>, base <code>dp[0] = 0</code>.
+          </li>
+          <li>
+            Lagrange / Legendre style theorems bound how many squares are <em>ever</em> needed (e.g. at most
+            <code>4</code> for all natural numbers) — for this problem, bottom-up DP up to <code>A</code> is enough.
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem (full statement)</h2>
+        <div class="prose">
+          <p>
+            Given a positive integer <code>A</code>, return the <strong>minimum number</strong> of perfect squares such
+            that their sum equals <code>A</code> (each number in the sum is a positive integer squared).
+          </p>
+          <p>
+            <strong>Constraints:</strong> <code>1 ≤ A ≤ 10<sup>5</sup></code>.
+          </p>
+        </div>
+        <h3 class="notes-subh">Input format</h3>
+        <div class="prose">
+          <p>Single integer <code>A</code>.</p>
+        </div>
+        <h3 class="notes-subh">Output format</h3>
+        <div class="prose">
+          <p>Integer — that minimum count.</p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input, output, explanation, dry run)</h2>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = 6</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>3</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run</h4>
+          <div class="prose">
+            <p>
+              One decomposition with minimum count: <code>1² + 1² + 2² = 1 + 1 + 4 = 6</code> → <strong>3</strong>
+              squares. Using only <code>1²</code> would need six terms.
+            </p>
+          </div>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = 5</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>2</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run</h4>
+          <div class="prose">
+            <p><code>1² + 2² = 1 + 4 = 5</code> → <strong>2</strong> squares.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
+          <p>
+            Unbounded choice of which square to peel last → knapsack-like DP on the sum <code>1…A</code>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">DP on sum</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">O(A√A)</span>
+            </div>
+            <p class="detail">For each <code>s</code>, try subtracting <code>i²</code> for all <code>i ≤ √s</code>.</p>
+          </article>
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">BFS on residues mod squares</h3>
+              <span class="badge badge--tc">Alternative</span>
+            </div>
+            <p class="detail">Treat moves as adding a square; shortest path in number of edges to sum <code>A</code>.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>import java.util.Arrays;
+
+public class Solution {
+
+    public int solve(int A) {
+        int[] dp = new int[A + 1];
+        Arrays.fill(dp, Integer.MAX_VALUE);
+        dp[0] = 0;
+
+        for (int s = 1; s &lt;= A; s++) {
+            for (int i = 1; i * i &lt;= s; i++) {
+                int sq = i * i;
+                if (dp[s - sq] != Integer.MAX_VALUE) {
+                    dp[s] = Math.min(dp[s], dp[s - sq] + 1);
+                }
+            }
+        }
+        return dp[A];
+    }
+}</code></pre>
+      </section>
+    </div>
+  </body>
+</html>

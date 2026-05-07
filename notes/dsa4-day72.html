@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Day 72 Notes — Graphs 1: Introduction, DFS &amp; cycle detection</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>DSA 4 — Day 72 revision notes</h1>
+        <div class="hero-meta">
+          <span class="tag">Topic</span>
+          <span class="tag">Graphs 1: Introduction, DFS &amp; cycle detection</span>
+        </div>
+      </header>
+
+      <p class="prose" style="margin-bottom: 1.5rem">
+        Directed graphs as adjacency lists, <strong>DFS</strong> with three states (unvisited / on stack /
+        finished) to spot <strong>back edges</strong>, <strong>Kahn’s algorithm</strong> for cycles,
+        <strong>BFS/DFS reachability</strong> from a fixed source, <strong>connected components</strong>,
+        <strong>parent-pointer trees</strong> (reachability without building adjacency lists), and
+        <strong>BFS by level</strong> + binary search for queries on node values per level.
+      </p>
+
+      <section class="section" id="patterns-beginner">
+        <h2>Big ideas (explained simply)</h2>
+
+        <h3 class="notes-subh">Representation</h3>
+        <div class="prose">
+          <p>
+            <code>ArrayList&lt;Integer&gt;[]</code> or <code>List&lt;List&lt;&gt;&gt;</code> for outgoing edges;
+            1-based node labels match the statement.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Cycle in a directed graph</h3>
+        <div class="prose">
+          <p>
+            <strong>DFS:</strong> mark nodes on the current recursion stack. Directed edge to a stack node =
+            cycle. After exploring children, mark finished so cross edges do not look like cycles.
+          </p>
+          <p>
+            <strong>Kahn:</strong> repeatedly remove sources (indegree <code>0</code>). A DAG allows removing
+            all <code>V</code> vertices; if some remain, they participate in directed cycles.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Path existence (1 → A)</h3>
+        <div class="prose">
+          <p>
+            BFS or DFS from node <code>1</code>; mark visited; stop when you hit <code>A</code>. Adjacency
+            list; <code>O(V+E)</code>.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Undirected connected components</h3>
+        <div class="prose">
+          <p>
+            For each unvisited <code>i</code>, run DFS/BFS, collect the component. Sort each component’s
+            vertices, then sort components by their smallest vertex. Undirected: add both directions per edge.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">First DFS (parent array tree)</h3>
+        <div class="prose">
+          <p>
+            Parent of node <code>x</code> is <code>A[x−1]</code>. All edges go to a larger index, so
+            <code>B</code> reachable from <code>C</code> only if <code>B ≥ C</code>; climb from
+            <code>B</code> to ancestors until <code>C</code> or not.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Maximum Depth (queries on levels)</h3>
+        <div class="prose">
+          <p>
+            BFS from root stores node values per level. Level used is <code>L mod (maxDepth+1)</code>. Sort
+            values at that level; binary search for the smallest value <code>≥ X</code> (or <code>−1</code>).
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Problems (this day)</h2>
+        <ul class="prose" style="list-style: none; padding: 0; margin: 0">
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day72/cycle-in-directed-graph.html">Q1. Cycle in directed graph</a>
+            — <code>O(A+M)</code>, DFS or Kahn
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day72/path-in-directed-graph.html">Q2. Path in directed graph</a>
+            — reachability <code>1 → A</code>, BFS/DFS
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day72/connected-components-undirected.html">Q3. Connected components (undirected)</a>
+            — DFS + sort inside / across components
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day72/first-depth-first-search.html">Q4. First Depth First Search</a>
+            — parent climb <code>A[x−1]</code>, <code>O(N)</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day72/maximum-depth.html">Q5. Maximum Depth</a>
+            — BFS levels + binary search
+          </li>
+        </ul>
+      </section>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Deepest Tunnel Level — DSA 4 Day 77</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q4. Deepest Tunnel Level</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 77</span>
+          <span class="tag">Mandatory evaluation</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(n)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(1)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            <code>(</code> = go one level <strong>deeper</strong>; <code>)</code> = come <strong>up</strong> one level.
+            Digits and <code>+ - * /</code> do not change depth.
+          </li>
+          <li>
+            Walk the string left to right: maintain current depth; increment for <code>(</code>, decrement for
+            <code>)</code>. The answer is the <strong>maximum</strong> depth reached.
+          </li>
+          <li>
+            Input is a <strong>valid parentheses string</strong> (VPS) — balance never goes negative; depth returns to
+            <code>0</code> at the end.
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem (full statement)</h2>
+        <div class="prose">
+          <p>
+            A “tunnel path” string <code>A</code> uses <code>(</code> and <code>)</code> for nesting, plus digits
+            <code>0–9</code> and operators <code>+ - * /</code>. The string is a <strong>valid</strong> parentheses
+            structure.
+          </p>
+          <p>
+            Return the <strong>maximum nesting depth</strong> — the largest number of <code>(</code> that are “open”
+            (still unmatched by a later <code>)</code> to their right) at any position.
+          </p>
+          <p>
+            <strong>Constraints:</strong> <code>1 ≤ |A| ≤ 100</code>.
+          </p>
+        </div>
+        <h3 class="notes-subh">Input format</h3>
+        <div class="prose">
+          <p>Single string <code>A</code>.</p>
+        </div>
+        <h3 class="notes-subh">Output format</h3>
+        <div class="prose">
+          <p>Integer — maximum depth.</p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input, output, explanation, dry run)</h2>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = "(1+(2*3)+((8)/4))+1"</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>3</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run</h4>
+          <div class="prose">
+            <p>
+              The digit <code>8</code> sits inside <code>((8)</code> — three opens before it at peak (same as global max
+              depth <code>3</code>).
+            </p>
+          </div>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = "(1)+((2))+(((3)))"</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>3</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run</h4>
+          <div class="prose">
+            <p>The deepest nesting is around <code>(((3)))</code> — depth <code>3</code>.</p>
+          </div>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 3</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = "()(())((()()))"</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>3</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run</h4>
+          <div class="prose">
+            <p>Bracket-only VPS; maximum concurrent opens <code>3</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
+          <p>
+            Same as Leetcode-style “maximum nesting depth of parentheses” on a filtered stream — only
+            <code>(</code>/<code>)</code> matter for depth.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Single pass depth counter</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">O(n)</span>
+            </div>
+            <p class="detail">Ignore non-bracket characters; track running balance and peak.</p>
+          </article>
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Explicit stack</h3>
+              <span class="badge badge--tc">O(n)</span>
+            </div>
+            <p class="detail">Push on <code>(</code>, pop on <code>)</code>; stack size equals depth — unnecessary overhead here.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>public class Solution {
+
+    public int solve(String A) {
+        int depth = 0;
+        int maxDepth = 0;
+        for (int i = 0; i &lt; A.length(); i++) {
+            char c = A.charAt(i);
+            if (c == '(') {
+                depth++;
+                maxDepth = Math.max(maxDepth, depth);
+            } else if (c == ')') {
+                depth--;
+            }
+        }
+        return maxDepth;
+    }
+}</code></pre>
+      </section>
+    </div>
+  </body>
+</html>

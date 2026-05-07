@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Day 77 Notes — Mandatory evaluation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>DSA 4 — Day 77 revision notes</h1>
+        <div class="hero-meta">
+          <span class="tag">Topic</span>
+          <span class="tag">Mandatory evaluation</span>
+        </div>
+      </header>
+
+      <p class="prose" style="margin-bottom: 1.5rem">
+        <strong>Longest increasing subsequence</strong> — maintain sorted <code>tails</code>; for each value, binary
+        search the leftmost position <code>≥</code> current element and replace; growing prefix length is the LIS size.
+        Strictly increasing: ties replace the same slot.
+        <strong>Minimum window substring</strong> — expand <code>r</code> until multiset of <code>B</code> is covered;
+        shrink <code>l</code> while valid; track shortest window (equal length → smaller start index).
+        <strong>City shuttle</strong> — difference array on stops: <code>+num</code> at pickup, <code>−num</code> at
+        dropoff; prefix load must never exceed <code>B</code>.
+        <strong>Deepest tunnel</strong> — max parenthesis nesting: one pass, depth <code>+1</code> on <code>(</code>,
+        <code>−1</code> on <code>)</code>, track peak.
+      </p>
+
+      <section class="section" id="patterns-beginner">
+        <h2>Big ideas (explained simply)</h2>
+
+        <h3 class="notes-subh">LIS (strict)</h3>
+        <div class="prose">
+          <p>
+            Greedy invariant: smallest possible tail for each length lets future numbers attach more often. Same idea as
+            patience sorting piles (binary search variant).
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Window String</h3>
+        <div class="prose">
+          <p>
+            Count requirements from <code>B</code>. Let <code>formed</code> be how many required letters have their counts
+            exactly met in the window; move <code>r</code>, then tighten <code>l</code> while <code>formed</code> equals
+            the number of distinct required letters.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">City Shuttle Service</h3>
+        <div class="prose">
+          <p>
+            Intervals on a line; sweep stops in order. Net change at each stop gives current occupancy after that stop;
+            peak check against capacity.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Deepest Tunnel Level</h3>
+        <div class="prose">
+          <p>
+            Ignore digits and operators; only brackets change depth. VPS guarantees depth never goes negative and ends at
+            zero.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Problems (this day)</h2>
+        <ul class="prose" style="list-style: none; padding: 0; margin: 0">
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day77/longest-increasing-subsequence.html">Q1. Longest Increasing Subsequence</a>
+            — tails + binary search, <code>O(n log n)</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day77/window-string.html">Q2. Window String</a>
+            — sliding window, <code>O(|A| + |B|)</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day77/city-shuttle-service.html">Q3. City Shuttle Service</a>
+            — sweep / difference array, <code>O(S + n)</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day77/deepest-tunnel-level.html">Q4. Deepest Tunnel Level</a>
+            — bracket depth scan, <code>O(n)</code>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </body>
+</html>

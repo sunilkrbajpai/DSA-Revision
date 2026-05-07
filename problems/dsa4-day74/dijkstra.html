@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dijkstra — DSA 4 Day 74</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q2. Dijkstra</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 74</span>
+          <span class="tag">Graphs 3 &amp; DP — Dijkstra, topo, decode, trees</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O((A + M) log A) with binary heap
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(A + M)</div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            <strong>Undirected</strong> weighted graph; nodes <code>0 … A−1</code>. Edge <code>(u, v, w)</code>
+            appears once; no self-loops or parallel edges.
+          </li>
+          <li>
+            Single-source shortest paths from <code>C</code>: all weights are <span class="rev-hl"
+              >non-negative</span> → <strong>Dijkstra</strong> (not Bellman–Ford unless negatives).
+          </li>
+          <li>
+            Min-heap stores <code>(best distance so far, node)</code>. When popping stale pair
+            <code>dist &gt; known[u]</code>, skip. Relax neighbors: <code>dist[u]+w &lt; dist[v]</code>.
+          </li>
+          <li>Unreachable vertices stay at infinity → output <code>−1</code> for those indices.</li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem (full statement)</h2>
+        <div class="prose">
+          <p>
+            Given a weighted <strong>undirected</strong> graph with <code>A</code> nodes and <code>M</code>
+            edges, and a source node <code>C</code>. Each edge row <code>B[i]</code> is
+            <code>[u, v, weight]</code> with <code>u, v</code> endpoints and non-negative weight.
+          </p>
+          <p>
+            Return an integer array <code>D</code> of length <code>A</code> where <code>D[i]</code> is the
+            <strong>shortest distance</strong> from <code>C</code> to node <code>i</code>. If <code>i</code> is
+            not reachable from <code>C</code>, set <code>D[i] = −1</code>.
+          </p>
+          <p>
+            <strong>Constraints:</strong> <code>1 ≤ A ≤ 10<sup>5</sup></code>;
+            <code>0 ≤ B[i][0], B[i][1] &lt; A</code>; <code>0 ≤ B[i][2] ≤ 10<sup>3</sup></code>;
+            <code>0 ≤ C &lt; A</code>. Multi test: clear globals if any.
+          </p>
+        </div>
+        <h3 class="notes-subh">Input format</h3>
+        <div class="prose">
+          <ul>
+            <li><code>A</code> — number of nodes.</li>
+            <li><code>B</code> — <code>M×3</code> matrix; each row <code>[source, destination, weight]</code>.</li>
+            <li><code>C</code> — source node index.</li>
+          </ul>
+        </div>
+        <h3 class="notes-subh">Output format</h3>
+        <div class="prose">
+          <p>Integer array <code>D</code> of length <code>A</code> — shortest distances or <code>−1</code>.</p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input, output, explanation, dry run)</h2>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = 6
+B = [ [0,4,9], [3,4,6], [1,2,1], [2,5,1], [2,4,5],
+      [0,3,7], [0,1,1], [4,5,7], [0,5,1] ]
+C = 4</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>D = [7, 6, 5, 6, 0, 6]</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run (idea)</h4>
+          <div class="prose">
+            <p>
+              <code>D[4] = 0</code> (source). Dijkstra expands in order of increasing distance from
+              <code>4</code>: neighbors of <code>4</code> include <code>3</code> (cost 6), <code>2</code> (5),
+              <code>0</code> (9), <code>5</code> (7), etc. Each relaxation improves estimates until optimal.
+            </p>
+            <p>
+              Final shortest distances match the sample — e.g. path to <code>2</code> can go
+              <code>4→2</code> with weight <code>5</code>; to <code>0</code> via cheaper combinations yields
+              <code>7</code>. Verify by running the algorithm on paper from node <code>4</code>.
+            </p>
+          </div>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = 5
+B = [ [0,3,4], [2,3,3], [0,1,9], [3,4,10], [1,3,8] ]
+C = 4</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>D = [14, 18, 13, 10, 0]</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run (idea)</h4>
+          <div class="prose">
+            <p>
+              Source <code>4</code> connects only to <code>3</code> with weight <code>10</code>, so initially
+              <code>D[3]=10</code>. From <code>3</code>, relax to <code>0</code> (<code>10+4=14</code>),
+              <code>2</code> (<code>10+3=13</code>), <code>1</code> (<code>10+8=18</code>), etc. Source distance
+              <code>D[4]=0</code>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
+          <p>
+            Non-negative edge weights + one source → Dijkstra. For each edge, add both directions in the
+            adjacency list (undirected).
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Dijkstra + min-heap</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">O((A+M) log A)</span>
+            </div>
+            <p class="detail">Lazy deletion: skip outdated heap entries when <code>currDist &gt; dist[u]</code>.</p>
+          </article>
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Dense array + scan min (no heap)</h3>
+              <span class="badge badge--tc">O(A²)</span>
+            </div>
+            <p class="detail">Too slow for <code>A = 10<sup>5</sup></code>.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.PriorityQueue;
+
+public class Solution {
+
+    public int[] solve(int A, int[][] B, int C) {
+        List&lt;List&lt;int[]&gt;&gt; adj = new ArrayList&lt;&gt;();
+        for (int i = 0; i &lt; A; i++) {
+            adj.add(new ArrayList&lt;&gt;());
+        }
+        for (int[] e : B) {
+            int u = e[0], v = e[1], w = e[2];
+            adj.get(u).add(new int[] {v, w});
+            adj.get(v).add(new int[] {u, w});  <span class="cmt">// undirected</span>
+        }
+
+        int[] dist = new int[A];
+        Arrays.fill(dist, Integer.MAX_VALUE);
+        dist[C] = 0;
+
+        PriorityQueue&lt;int[]&gt; pq = new PriorityQueue&lt;&gt;((a, b) -&gt; Integer.compare(a[0], b[0]));
+        pq.offer(new int[] {0, C});
+
+        while (!pq.isEmpty()) {
+            int[] cur = pq.poll();
+            int d = cur[0], u = cur[1];
+            if (d &gt; dist[u]) {
+                continue;  <span class="cmt">// stale pair — we already have a shorter path to u</span>
+            }
+            for (int[] nb : adj.get(u)) {
+                int v = nb[0], w = nb[1];
+                if ((long) dist[u] + w &lt; dist[v]) {
+                    dist[v] = dist[u] + w;
+                    pq.offer(new int[] {dist[v], v});
+                }
+            }
+        }
+
+        int[] D = new int[A];
+        for (int i = 0; i &lt; A; i++) {
+            D[i] = dist[i] == Integer.MAX_VALUE ? -1 : dist[i];
+        }
+        return D;
+    }
+}</code></pre>
+        <p class="rev-note">
+          Cast to <code>long</code> when adding <code>dist[u] + w</code> if your language risks overflow; here
+          constraints keep sums within int for typical paths, but <code>long</code> compare is safe.
+        </p>
+      </section>
+    </div>
+  </body>
+</html>

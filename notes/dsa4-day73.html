@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Day 73 Notes — Graphs 2: BFS &amp; MST</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>DSA 4 — Day 73 revision notes</h1>
+        <div class="hero-meta">
+          <span class="tag">Topic</span>
+          <span class="tag">Graphs 2: BFS &amp; MST</span>
+        </div>
+      </header>
+
+      <p class="prose" style="margin-bottom: 1.5rem">
+        <strong>MST</strong> (Kruskal, mod sums, which edges appear in <em>some</em> MST), <strong>grid
+        BFS/DFS</strong> (oranges, knight, connected <code>X</code> regions), <strong>border flood-fill</strong>
+        (capture <code>O</code>), and <strong>grid MST / merge</strong> (Damaged Roads with sorted
+        <code>A</code> and <code>B</code>).
+      </p>
+
+      <section class="section" id="patterns-beginner">
+        <h2>Big ideas (explained simply)</h2>
+
+        <h3 class="notes-subh">Commutable Islands (MST)</h3>
+        <div class="prose">
+          <p>
+            Sort edges by weight; keep an edge if its endpoints are in different DSU sets; stop after
+            <code>A − 1</code> edges. Total weight is the MST cost.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Rotten Oranges (multi-source BFS)</h3>
+        <div class="prose">
+          <p>
+            Enqueue all <code>2</code>s; each batch of <code>queue.size()</code> cells is one minute. Mark
+            fresh neighbors rotten, decrement fresh count, return <code>−1</code> if any fresh remain.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Construction cost / Commutable</h3>
+        <div class="prose">
+          <p>
+            Same MST as Q1; add modulo on the running sum. Use <code>Integer.compare</code> or
+            <code>comparingInt</code> for sort keys.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Capture regions</h3>
+        <div class="prose">
+          <p>
+            BFS/DFS from border <code>O</code>, mark safe, flip remaining <code>O</code> to <code>X</code>.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Black shapes</h3>
+        <div class="prose">
+          <p>Count 4-neighbor connected components of <code>'X'</code>.</p>
+        </div>
+
+        <h3 class="notes-subh">Knight</h3>
+        <div class="prose">
+          <p>BFS on an 8-move graph; 1-based input → 0-based cells.</p>
+        </div>
+
+        <h3 class="notes-subh">Damaged roads</h3>
+        <div class="prose">
+          <p>
+            Sort <code>A</code> and <code>B</code>; two-pointer: cheaper side times the right multiplicity
+            (<code>hor</code> / <code>ver</code>); on equal cost, process horizontal cost
+            <code>B[j]</code> first.
+          </p>
+        </div>
+
+        <h3 class="notes-subh">Edge in MST</h3>
+        <div class="prose">
+          <p>
+            For each weight group, with DSU built from lighter edges only, edge is in some MST iff endpoints
+            are in different components; then merge that whole weight class.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Problems (this day)</h2>
+        <ul class="prose" style="list-style: none; padding: 0; margin: 0">
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day73/commutable-islands.html">Q1. Commutable Islands</a>
+            — Kruskal + DSU, <code>O(M log M)</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day73/rotten-oranges.html">Q2. Rotten Oranges</a>
+            — layered BFS on grid, <code>O(NM)</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day73/construction-cost.html">Q3. Construction Cost</a>
+            — MST, mod <code>10<sup>9</sup>+7</code>
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day73/capture-regions-on-board.html">Q4. Capture Regions on Board</a>
+            — border flood-fill
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day73/black-shapes.html">Q5. Black Shapes</a>
+            — count <code>X</code> components
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day73/knight-on-chess-board.html">Q6. Knight On Chess Board</a>
+            — BFS, 8 moves
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day73/damaged-roads.html">Q7. Damaged Roads</a>
+            — grid MST merge, mod
+          </li>
+          <li style="margin-bottom: 0.35rem">
+            <a href="../problems/dsa4-day73/edge-in-mst.html">Q8. Edge in MST</a>
+            — weight groups + DSU
+          </li>
+        </ul>
+      </section>
+    </div>
+  </body>
+</html>

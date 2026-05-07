@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>First Depth First Search — DSA 4 Day 72</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q4. First Depth First Search</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 72</span>
+          <span class="tag">Graphs 1: Introduction, DFS &amp; Cycle Detection</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(N)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(1)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            Towns <code>1 … N</code> form a <span class="rev-hl">directed tree</span>: for each
+            <code>i &lt; N</code>, one edge <code>A[i] → (i+1)</code> (array <code>A</code> is
+            0-indexed; <code>A[0]</code> is dummy). So each node <code>j ≥ 2</code> has exactly one parent,
+            <code>A[j−1]</code>.
+          </li>
+          <li>
+            Query: is <strong>B</strong> reachable from <strong>C</strong> following edges (no edge twice)?
+            On a tree, the only simple path from <code>C</code> to <code>B</code> is downward along the
+            unique chain — so <code>C</code> must be an <strong>ancestor</strong> of <code>B</code>.
+          </li>
+          <li>
+            Walk <strong>parents from B toward the root</strong> using <code>parent(x) = A[x−1]</code>; if you
+            hit <code>C</code>, answer <code>1</code>; if you step past <code>C</code> (never land on it),
+            <code>0</code>.
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem (full statement)</h2>
+        <div class="prose">
+          <p>
+            <code>N</code> towns labeled <code>1 … N</code>. The input describes a <strong>directed tree</strong>:
+            for each index in array <code>A</code> (0-indexed), there is a directed edge from
+            <code>A[i]</code> to <code>i+1</code> for valid <code>i</code>; <code>A[0]=1</code> is a dummy you can
+            ignore; <code>A[i] ≤ i</code> is guaranteed for the problem’s 1-based indexing.
+          </p>
+          <p>
+            <strong>Query:</strong> is town <code>B</code> reachable from town <code>C</code> by following
+            directed edges <strong>without reusing an edge</strong> (simple path in a tree = unique path if it
+            exists).
+          </p>
+          <p>
+            <strong>Constraints:</strong> <code>1 ≤ N ≤ 10<sup>5</sup></code>, <code>1 ≤ B, C ≤ N</code>. Multi
+            test: clear any global state.
+          </p>
+        </div>
+        <h3 class="notes-subh">Input format</h3>
+        <div class="prose">
+          <p>First: array <code>A</code>. Second: integer <code>B</code>. Third: integer <code>C</code>.</p>
+        </div>
+        <h3 class="notes-subh">Output format</h3>
+        <div class="prose">
+          <p><code>1</code> if <code>B</code> is reachable from <code>C</code>, else <code>0</code>.</p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input, output, explanation, dry run)</h2>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [1, 1, 2]
+B = 1
+C = 2</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>0</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run</h4>
+          <div class="prose">
+            <p>
+              Parent of node <code>2</code> is <code>A[1]=1</code>; parent of <code>3</code> is
+              <code>A[2]=2</code>. Tree edges <code>1→2→3</code> (all directions increase node index).
+            </p>
+            <ol>
+              <li>
+                Need path from <code>C=2</code> to <code>B=1</code>. Every edge goes to a higher-numbered town →
+                from <code>2</code> you can only reach <code>3</code>, never <code>1</code>.
+              </li>
+              <li>Early check <code>B &lt; C</code> gives <code>0</code>; climbing ancestors from <code>B</code>
+              also never hits <code>C</code>.</li>
+            </ol>
+          </div>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [1, 1, 2]
+B = 2
+C = 1</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>1</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run</h4>
+          <div class="prose">
+            <p>
+              From <code>1</code> to <code>2</code> use the single edge <code>1→2</code>. Climbing from
+              <code>B=2</code>: <code>current=2 &gt; C=1</code> → <code>current = A[1] = 1</code>; now
+              <code>current == C</code> → <strong>1</strong>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
+          <p>
+            You do not need to build an adjacency list: the parent of node <code>x</code> is always
+            <code>A[x−1]</code>. Climbing from <code>B</code> lists ancestors; <code>B</code> is reachable from
+            <code>C</code> iff <code>C</code> appears on that list (equivalently <code>C</code> is an ancestor of
+            <code>B</code> on the rooted tree oriented away from the root).
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Climb parent pointers from B</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">TC O(depth) ≤ O(N)</span>
+            </div>
+            <p class="detail">No explicit graph construction.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>public class Solution {
+
+    public int solve(int[] A, final int B, final int C) {
+        <span class="cmt">// In this orientation, labels increase along a root-to-leaf path in small examples;</span>
+        <span class="cmt">// if B &lt; C we cannot walk forward from C to B along parent→child edges (common pattern).</span>
+        if (B &lt; C) {
+            return 0;
+        }
+        if (B == C) {
+            return 1;
+        }
+
+        <span class="cmt">// Parent of node x is A[x-1] — walk from B up toward the root</span>
+        int current = B;
+        while (current &gt; C) {
+            current = A[current - 1];
+        }
+
+        <span class="cmt">// Stopped because current ≤ C: we either landed on C (ancestor on path) or overshot to a smaller branch</span>
+        return current == C ? 1 : 0;
+    }
+}</code></pre>
+        <p class="rev-note">
+          If your judge forbids <code>final</code> on parameters, drop <code>final</code> — logic unchanged.
+        </p>
+      </section>
+    </div>
+  </body>
+</html>
