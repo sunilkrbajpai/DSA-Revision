@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Number of Islands — DSA 4 Day 75</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q3. Number of Islands</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 75</span>
+          <span class="tag">Lab Session on Interview Problems 2</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(N · M)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(N · M)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            Here “connected” means <strong>8-neighborhood</strong>: from a <code>1</code> you can move to any adjacent
+            cell that shares an edge <strong>or a corner</strong> (all eight directions), if that cell is also
+            <code>1</code>.
+          </li>
+          <li>
+            Count connected components of <code>1</code>s under that graph → <strong>DFS</strong>,
+            <strong>BFS</strong>, or <strong>Union-Find</strong>.
+          </li>
+          <li>
+            Classic “number of islands” on Leetcode often uses <strong>4</strong> directions only — this problem is
+            explicitly <strong>8-connected</strong>; reread the neighbor list in the statement.
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem (full statement)</h2>
+        <div class="prose">
+          <p>
+            Binary matrix <code>A</code> (size <code>N × M</code>). A group of connected <code>1</code>s forms an
+            island. From <code>(i, j)</code> with <code>A[i][j] = 1</code>, you may move to any in-bounds neighbor among
+            the eight directions (orthogonal + diagonal) whose value is <code>1</code>.
+          </p>
+          <p>
+            Return the <strong>number of islands</strong>. Rows top-to-bottom, columns left-to-right.
+          </p>
+          <p>
+            <strong>Constraints:</strong> <code>1 ≤ N, M ≤ 100</code>; entries <code>0</code> or <code>1</code>.
+          </p>
+        </div>
+        <h3 class="notes-subh">Input format</h3>
+        <div class="prose">
+          <p>Single argument: integer matrix <code>A</code>.</p>
+        </div>
+        <h3 class="notes-subh">Output format</h3>
+        <div class="prose">
+          <p>Integer — island count.</p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input, output, explanation, dry run)</h2>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [ [0, 1, 0],
+      [0, 0, 1],
+      [1, 0, 0] ]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>2</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run</h4>
+          <div class="prose">
+            <p>
+              <code>(0,1)</code> and <code>(1,2)</code> touch on a diagonal → one island. <code>(2,0)</code> is not
+              8-neighbor to those → second island. Total <code>2</code>.
+            </p>
+          </div>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [ [1, 1, 0, 0, 0],
+      [0, 1, 0, 0, 0],
+      [1, 0, 0, 1, 1],
+      [0, 0, 0, 0, 0],
+      [1, 0, 1, 0, 1] ]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>5</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run</h4>
+          <div class="prose">
+            <p>Eight-connectivity can merge components that would be separate with only 4-neighbors; here the statement’s answer is <code>5</code> islands.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
+          <p>
+            Flood-fill each unseen <code>1</code>; mark visited so each cell is counted once.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">BFS / DFS (8 neighbors)</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">O(NM)</span>
+            </div>
+            <p class="detail">One pass per component; visit matrix stores explored cells.</p>
+          </article>
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">Union–Find</h3>
+              <span class="badge badge--tc">O(NM · α(NM))</span>
+            </div>
+            <p class="detail">Union adjacent <code>1</code>s; count distinct roots.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>import java.util.ArrayDeque;
+import java.util.Deque;
+
+public class Solution {
+
+    private static final int[][] DIRS =
+            {{-1, -1}, {-1, 0}, {-1, 1}, {0, -1}, {0, 1}, {1, -1}, {1, 0}, {1, 1}};
+
+    public int solve(int[][] A) {
+        int n = A.length;
+        int m = A[0].length;
+        boolean[][] vis = new boolean[n][m];
+        int islands = 0;
+
+        for (int i = 0; i &lt; n; i++) {
+            for (int j = 0; j &lt; m; j++) {
+                if (A[i][j] == 1 &amp;&amp; !vis[i][j]) {
+                    islands++;
+                    bfs(A, vis, i, j);
+                }
+            }
+        }
+        return islands;
+    }
+
+    private void bfs(int[][] A, boolean[][] vis, int si, int sj) {
+        int n = A.length;
+        int m = A[0].length;
+        Deque&lt;int[]&gt; q = new ArrayDeque&lt;&gt;();
+        vis[si][sj] = true;
+        q.addLast(new int[] {si, sj});
+
+        while (!q.isEmpty()) {
+            int[] cur = q.removeFirst();
+            int i = cur[0], j = cur[1];
+            for (int[] d : DIRS) {
+                int ni = i + d[0], nj = j + d[1];
+                if (ni &gt;= 0 &amp;&amp; ni &lt; n &amp;&amp; nj &gt;= 0 &amp;&amp; nj &lt; m
+                        &amp;&amp; A[ni][nj] == 1 &amp;&amp; !vis[ni][nj]) {
+                    vis[ni][nj] = true;
+                    q.addLast(new int[] {ni, nj});
+                }
+            }
+        }
+    }
+}</code></pre>
+      </section>
+    </div>
+  </body>
+</html>

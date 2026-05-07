@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shortest Distance in a Maze — DSA 4 Day 75</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q2. Shortest Distance in a Maze</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 75</span>
+          <span class="tag">Lab Session on Interview Problems 2</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(nm log(nm)) with binary heap
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(nm)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            <code>0</code> = empty, <code>1</code> = wall. Ball rolls in a direction until it hits a wall or grid edge,
+            then may choose the next direction.
+          </li>
+          <li>
+            Distance = number of <strong>empty cells traversed</strong> along rolls (start excluded, destination
+            included when counting stops — match problem samples).
+          </li>
+          <li>
+            Each stop is a node; an edge to another stop has weight = cells rolled in that move (all positive) →
+            <strong>Dijkstra</strong> from start; stale heap entries skipped with <code>dist[r][c]</code>.
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem (full statement)</h2>
+        <div class="prose">
+          <p>
+            Matrix <code>A</code> of size <code>N × M</code>: maze with walls (<code>1</code>) and empty cells
+            (<code>0</code>). A ball rolls up/down/left/right through empty cells until it hits a wall or boundary,
+            then stops and may roll again.
+          </p>
+          <p>
+            <code>B</code> and <code>C</code> are length-<code>2</code> arrays: start <code>(B[0], B[1])</code> and
+            destination <code>(C[0], C[1])</code>.
+          </p>
+          <p>
+            Return the <strong>minimum distance</strong> (total empty cells traveled per the statement’s definition), or
+            <code>−1</code> if the ball cannot <strong>stop</strong> at the destination.
+          </p>
+          <p>
+            <strong>Constraints:</strong> <code>2 ≤ N, M ≤ 100</code>; entries <code>0</code> or <code>1</code>; start and
+            destination indices valid.
+          </p>
+        </div>
+        <h3 class="notes-subh">Input format</h3>
+        <div class="prose">
+          <ul>
+            <li>First argument: matrix <code>A</code>.</li>
+            <li>Second argument: array <code>B</code> — start row and column.</li>
+            <li>Third argument: array <code>C</code> — destination row and column.</li>
+          </ul>
+        </div>
+        <h3 class="notes-subh">Output format</h3>
+        <div class="prose">
+          <p>Integer — shortest distance, or <code>−1</code>.</p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input, output, explanation, dry run)</h2>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [ [0, 0],
+      [0, 0] ]
+B = [0, 0]
+C = [0, 1]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>1</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run</h4>
+          <div class="prose">
+            <p>Roll right one cell from <code>(0,0)</code> to <code>(0,1)</code>; distance <code>1</code>.</p>
+          </div>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [ [0, 1],
+      [1, 0] ]
+B = [0, 0]
+C = [1, 1]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>-1</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run</h4>
+          <div class="prose">
+            <p>
+              From <code>(0,0)</code> the ball cannot reach <code>(1,1)</code>: adjacent cells are walls. Return
+              <code>−1</code>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
+          <p>
+            Implicit graph between stopping positions; edge weights are roll lengths → shortest paths with non-negative
+            weights.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Dijkstra on stopping cells</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">O(nm log(nm))</span>
+            </div>
+            <p class="detail">Min-heap by distance; relax four rolls from each pop.</p>
+          </article>
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">0-1 BFS</h3>
+              <span class="badge badge--tc">N/A here</span>
+            </div>
+            <p class="detail">Weights are not only 0/1 — need general Dijkstra (or Dial if weights bounded small).</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>import java.util.Arrays;
+import java.util.PriorityQueue;
+
+public class Solution {
+
+    public int solve(int[][] maze, int[] start, int[] destination) {
+        int m = maze.length;
+        int n = maze[0].length;
+
+        int[][] dist = new int[m][n];
+        for (int[] row : dist) {
+            Arrays.fill(row, Integer.MAX_VALUE);
+        }
+        dist[start[0]][start[1]] = 0;
+
+        PriorityQueue&lt;int[]&gt; pq = new PriorityQueue&lt;&gt;((a, b) -&gt; Integer.compare(a[2], b[2]));
+        pq.offer(new int[] {start[0], start[1], 0});
+
+        int[][] dirs = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+
+        while (!pq.isEmpty()) {
+            int[] cur = pq.poll();
+            int r = cur[0], c = cur[1], d = cur[2];
+
+            if (d &gt; dist[r][c]) {
+                continue;
+            }
+            if (r == destination[0] &amp;&amp; c == destination[1]) {
+                return d;
+            }
+
+            for (int[] dir : dirs) {
+                int nr = r, nc = c, steps = 0;
+                while (nr + dir[0] &gt;= 0 &amp;&amp; nr + dir[0] &lt; m
+                        &amp;&amp; nc + dir[1] &gt;= 0 &amp;&amp; nc + dir[1] &lt; n
+                        &amp;&amp; maze[nr + dir[0]][nc + dir[1]] == 0) {
+                    nr += dir[0];
+                    nc += dir[1];
+                    steps++;
+                }
+                if (dist[r][c] + steps &lt; dist[nr][nc]) {
+                    dist[nr][nc] = dist[r][c] + steps;
+                    pq.offer(new int[] {nr, nc, dist[nr][nc]});
+                }
+            }
+        }
+        return -1;
+    }
+}</code></pre>
+        <p class="rev-note">
+          Early return when popping the destination is valid because edge weights are non-negative.
+        </p>
+      </section>
+    </div>
+  </body>
+</html>

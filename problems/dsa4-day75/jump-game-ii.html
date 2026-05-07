@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jump Game II — DSA 4 Day 75</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../../css/styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <a class="back-link" href="../../index.html">← Back to index</a>
+
+      <header class="problem-hero">
+        <h1>Q4. Jump Game II</h1>
+        <div class="hero-meta">
+          <span class="tag">DSA 4</span>
+          <span class="tag">Day 75</span>
+          <span class="tag">Lab Session on Interview Problems 2</span>
+        </div>
+      </header>
+
+      <div class="complexity-row" aria-label="Recommended solution complexity">
+        <div class="complexity-pill">
+          <strong>Time</strong> — O(n)
+        </div>
+        <div class="complexity-pill">
+          <strong>Space</strong> — O(1)
+        </div>
+      </div>
+
+      <aside class="takeaway" aria-label="Quick revision">
+        <p class="takeaway-title">Quick revision</p>
+        <ul>
+          <li>
+            From index <code>i</code> you may jump to any <code>i+1 … i+A[i]</code> within bounds. Minimize
+            <strong>number of jumps</strong> to reach the last index from index <code>0</code>.
+          </li>
+          <li>
+            <strong>Greedy “levels”:</strong> treat jumps as BFS layers. Maintain the farthest index reachable from the
+            current jump frontier; each time the scan index reaches the end of the current layer, start a new jump and
+            extend the frontier.
+          </li>
+          <li>
+            If you must take a jump but the farthest reachable index does not move past the current index, the end is
+            unreachable → <code>−1</code>. If <code>A[0] = 0</code> and <code>n &gt; 1</code>, impossible.
+          </li>
+        </ul>
+      </aside>
+
+      <section class="section">
+        <h2>Problem (full statement)</h2>
+        <div class="prose">
+          <p>
+            Non-negative array <code>A</code>: <code>A[i]</code> is the maximum forward step length from <code>i</code>
+            (you may land on any index from <code>i+1</code> up to <code>i+A[i]</code> if in range).
+          </p>
+          <p>
+            Return the <strong>minimum number of jumps</strong> to reach the last index starting at index
+            <code>0</code>. If impossible, return <code>−1</code>.
+          </p>
+          <p>
+            <strong>Constraints:</strong> <code>1 ≤ |A| ≤ 10<sup>5</sup></code>;
+            <code>0 ≤ A[i] ≤ 10<sup>5</sup></code>.
+          </p>
+        </div>
+        <h3 class="notes-subh">Input format</h3>
+        <div class="prose">
+          <p>Single argument: integer array <code>A</code>.</p>
+        </div>
+        <h3 class="notes-subh">Output format</h3>
+        <div class="prose">
+          <p>Integer — minimum jumps, or <code>−1</code>.</p>
+        </div>
+      </section>
+
+      <section class="section section--examples">
+        <h2>Examples (input, output, explanation, dry run)</h2>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 1</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [2, 3, 1, 1, 4]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>2</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run</h4>
+          <div class="prose">
+            <p>
+              Jump <code>0 → 1</code>, then <code>1 → 4</code> (within <code>3</code> steps). Two jumps; optimal.
+            </p>
+          </div>
+        </div>
+        <div class="io-example">
+          <h3 class="io-example__title">Example 2</h3>
+          <div class="io-block">
+            <p class="io-label">Input</p>
+            <pre class="io-pre"><code>A = [0, 1, 1, 4]</code></pre>
+          </div>
+          <div class="io-block">
+            <p class="io-label">Output</p>
+            <pre class="io-pre"><code>-1</code></pre>
+          </div>
+          <h4 class="notes-subh">Dry run</h4>
+          <div class="prose">
+            <p>
+              <code>A[0] = 0</code> — cannot leave the first cell while <code>n &gt; 1</code> → <code>−1</code>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>How to think about it</h2>
+        <div class="prose">
+          <p><strong>How to proceed when you read the statement</strong></p>
+          <ul>
+            <li>Clarify the <strong>output</strong> and every <strong>rule</strong> (what you may choose each step).</li>
+            <li>Try <strong>small cases</strong> by hand and tabulate answers — recurrence or invariants often appear.</li>
+            <li>Use <strong>constraints</strong> to discard slow approaches (e.g. <code>O(n^2)</code> when <code>n = 10^5</code>).</li>
+            <li>Map the story to a <strong>known pattern</strong> (greedy, two pointers, binary search, DP, heap, …).</li>
+          </ul>
+          <p>
+            BFS from <code>0</code> on the implicit graph is correct but can be <code>O(n²)</code>; one-pass greedy
+            tracks the furthest reach each “wave” of jumps.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Approaches</h2>
+        <div class="approach-list">
+          <article class="approach approach--best">
+            <div class="approach-header">
+              <h3 class="approach-title">Greedy furthest reach (layered)</h3>
+              <span class="badge badge--best">Recommended</span>
+              <span class="badge badge--tc">O(n)</span>
+            </div>
+            <p class="detail"><code>curEnd</code> = end of current jump layer; when <code>i == curEnd</code>, increment jumps and extend boundary.</p>
+          </article>
+          <article class="approach">
+            <div class="approach-header">
+              <h3 class="approach-title">BFS</h3>
+              <span class="badge badge--tc">O(n²) worst implicit edges</span>
+            </div>
+            <p class="detail">Correct shortest path in number of hops; linear greedy avoids enumerating every edge.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Solution (Java)</h2>
+        <pre class="code-tight"><code>public class Solution {
+
+    public int jump(int[] A) {
+        int n = A.length;
+        if (n &lt;= 1) {
+            return 0;
+        }
+        if (A[0] == 0) {
+            return -1;
+        }
+
+        int jumps = 0;
+        int curEnd = 0;
+        int farthest = 0;
+
+        for (int i = 0; i &lt; n - 1; i++) {
+            farthest = Math.max(farthest, i + A[i]);
+
+            if (i == curEnd) {
+                jumps++;
+                curEnd = farthest;
+                if (curEnd &lt;= i) {
+                    return -1;
+                }
+                if (curEnd &gt;= n - 1) {
+                    return jumps;
+                }
+            }
+        }
+        return jumps;
+    }
+}</code></pre>
+        <p class="rev-note">
+          Some platforms name the method <code>solve</code>; keep the same body. Early exit when
+          <code>curEnd &gt;= n − 1</code> after increasing <code>jumps</code> saves redundant iterations.
+        </p>
+      </section>
+    </div>
+  </body>
+</html>
